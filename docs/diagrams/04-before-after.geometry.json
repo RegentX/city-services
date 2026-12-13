@@ -1,0 +1,132 @@
+{
+  "before": {
+    "nodes": {
+      "client": [
+        56,
+        24,
+        240,
+        80,
+        [
+          "Клиент · client",
+          "ServiceLocator"
+        ]
+      ],
+      "api": [
+        56,
+        296,
+        240,
+        80,
+        [
+          "FakeApi · api",
+          "Без ключа повтора"
+        ]
+      ],
+      "room": [
+        56,
+        432,
+        240,
+        80,
+        [
+          "Room · room",
+          "Локальная копия"
+        ]
+      ]
+    },
+    "edges": [
+      [
+        "storage",
+        "client",
+        "room",
+        "unchanged",
+        "write-local",
+        "M 296 64 L 320 64 Q 328 64 328 72 L 328 488 Q 328 496 320 496 L 296 496"
+      ],
+      [
+        "delivery",
+        "client",
+        "api",
+        "changed rewired",
+        "single-create",
+        "M 56 64 L 32 64 Q 24 64 24 72 L 24 328 Q 24 336 32 336 L 56 336"
+      ]
+    ]
+  },
+  "after": {
+    "nodes": {
+      "client": [
+        56,
+        24,
+        240,
+        80,
+        [
+          "Клиент · client",
+          "ViewModel / хранилища"
+        ]
+      ],
+      "api": [
+        56,
+        296,
+        240,
+        80,
+        [
+          "FakeApi · api",
+          "clientRequestId"
+        ]
+      ],
+      "room": [
+        56,
+        432,
+        240,
+        80,
+        [
+          "Room · room",
+          "Источник и очередь"
+        ]
+      ],
+      "worker": [
+        56,
+        160,
+        240,
+        80,
+        [
+          "+ WorkManager",
+          "worker · OutboxSender"
+        ]
+      ]
+    },
+    "edges": [
+      [
+        "storage",
+        "client",
+        "room",
+        "unchanged",
+        "write-local",
+        "M 296 64 L 320 64 Q 328 64 328 72 L 328 488 Q 328 496 320 496 L 296 496"
+      ],
+      [
+        "delivery",
+        "worker",
+        "api",
+        "changed rewired",
+        "idempotent-retry",
+        "M 176 240 L 176 296"
+      ],
+      [
+        "schedule",
+        "client",
+        "worker",
+        "added",
+        "enqueue-work",
+        "M 176 104 L 176 160"
+      ],
+      [
+        "outbox-store",
+        "worker",
+        "room",
+        "added",
+        "read-pending-update-delivery",
+        "M 296 200 L 304 200 Q 312 200 312 208 L 312 464 Q 312 472 304 472 L 296 472"
+      ]
+    ]
+  }
+}

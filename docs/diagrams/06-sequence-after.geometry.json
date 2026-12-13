@@ -1,0 +1,105 @@
+{
+  "actors": [
+    [
+      144,
+      [
+        "RoomRequest",
+        "Repository"
+      ]
+    ],
+    [
+      420,
+      [
+        "Room"
+      ]
+    ],
+    [
+      696,
+      [
+        "WorkManager",
+        "OutboxSender"
+      ]
+    ],
+    [
+      972,
+      [
+        "FakeApi"
+      ]
+    ]
+  ],
+  "messages": [
+    [
+      144,
+      420,
+      188,
+      "insert(k, PENDING)",
+      "call"
+    ],
+    [
+      144,
+      696,
+      248,
+      "scheduler.schedule()",
+      "async"
+    ],
+    [
+      696,
+      420,
+      308,
+      "pendingForUser()",
+      "call"
+    ],
+    [
+      696,
+      972,
+      368,
+      "createRequest(k)",
+      "call"
+    ],
+    [
+      972,
+      696,
+      452,
+      "IOException",
+      "return"
+    ],
+    [
+      696,
+      972,
+      556,
+      "createRequest(k)",
+      "call"
+    ],
+    [
+      972,
+      696,
+      616,
+      "Тот же serverId = s",
+      "return"
+    ],
+    [
+      696,
+      420,
+      676,
+      "updateDelivery(k, s)",
+      "call"
+    ]
+  ],
+  "notes": [
+    [
+      842,
+      384,
+      260,
+      40,
+      [
+        "Создана: k → s"
+      ]
+    ]
+  ],
+  "fragment": [
+    388,
+    484,
+    704,
+    220
+  ]
+}

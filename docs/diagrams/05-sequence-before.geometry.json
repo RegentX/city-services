@@ -1,0 +1,88 @@
+{
+  "actors": [
+    [
+      184,
+      [
+        "ServiceLocator"
+      ]
+    ],
+    [
+      560,
+      [
+        "FakeApi"
+      ]
+    ],
+    [
+      936,
+      [
+        "Room"
+      ]
+    ]
+  ],
+  "messages": [
+    [
+      184,
+      560,
+      196,
+      "createRequest()",
+      "call"
+    ],
+    [
+      560,
+      184,
+      304,
+      "IOException",
+      "return"
+    ],
+    [
+      184,
+      936,
+      376,
+      "insert(localId)",
+      "call"
+    ],
+    [
+      184,
+      560,
+      456,
+      "getRequests()",
+      "call"
+    ],
+    [
+      560,
+      184,
+      524,
+      "serverId = s",
+      "return"
+    ],
+    [
+      184,
+      936,
+      592,
+      "insert(serverId)",
+      "call"
+    ]
+  ],
+  "notes": [
+    [
+      440,
+      212,
+      240,
+      56,
+      [
+        "Заявка создана: s"
+      ]
+    ],
+    [
+      794,
+      628,
+      284,
+      64,
+      [
+        "Две записи: localId и s",
+        "Дефект П1"
+      ]
+    ]
+  ],
+  "fragment": null
+}
