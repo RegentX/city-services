@@ -1,0 +1,27 @@
+flowchart TD
+  _app[":app<br/>файлов=8 Ca=0 Ce=7 I=1.0"]
+  _core_domain[":core:domain<br/>файлов=16 Ca=7 Ce=0 I=0.0"]
+  _core_data[":core:data<br/>файлов=32 Ca=1 Ce=1 I=0.5"]
+  _core_designsystem[":core:designsystem<br/>файлов=6 Ca=5 Ce=1 I=0.17"]
+  _feature_auth[":feature:auth<br/>файлов=4 Ca=1 Ce=2 I=0.67"]
+  _feature_catalog[":feature:catalog<br/>файлов=10 Ca=1 Ce=2 I=0.67"]
+  _feature_requests[":feature:requests<br/>файлов=6 Ca=1 Ce=2 I=0.67"]
+  _feature_notifications[":feature:notifications<br/>файлов=5 Ca=1 Ce=2 I=0.67"]
+  _app --> _core_domain
+  _app --> _core_data
+  _app --> _core_designsystem
+  _app --> _feature_auth
+  _app --> _feature_catalog
+  _app --> _feature_requests
+  _app --> _feature_notifications
+  _core_data --> _core_domain
+  _core_designsystem --> _core_domain
+  _feature_auth --> _core_domain
+  _feature_auth --> _core_designsystem
+  _feature_catalog --> _core_domain
+  _feature_catalog --> _core_designsystem
+  _feature_requests --> _core_domain
+  _feature_requests --> _core_designsystem
+  _feature_notifications --> _core_domain
+  _feature_notifications --> _core_designsystem
+  classDef bad fill:#fde2e1,stroke:#b42318,color:#000

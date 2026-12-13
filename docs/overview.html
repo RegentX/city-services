@@ -1,0 +1,957 @@
+<title>Разбор «Городских услуг»</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Unbounded:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: справочник архитектора – узкая колонка текста, оглавление слева на широком экране, цвета взяты из темы самого приложения (CityBlue, CitySand). */
+:root {
+  --bg: #f5f7fa;
+  --surface: #ffffff;
+  --sunk: #eaeef4;
+  --fg: #182230;
+  --muted: #566275;
+  --line: #d6dde8;
+  --accent: #2e5fa3;      /* CityBlue из Theme.kt */
+  --accent-soft: #dfe8f5;
+  --sand: #a8691f;        /* CitySand из Theme.kt, чуть темнее для контраста */
+  --sand-soft: #f6ead9;
+  --bad: #b42318;
+  --bad-soft: #fde4e1;
+  --good: #2f7a45;
+  --good-soft: #def2e3;
+  --code-bg: #1d2633;
+  --code-fg: #e6ebf2;
+  --code-kw: #8fb8ff;
+  --code-str: #e8c27a;
+  --code-com: #8c99ab;
+  --code-num: #f0a37a;
+  --font-display: "Unbounded", "Golos Text", system-ui, sans-serif;
+  --font-body: "Golos Text", "PT Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --step--1: 0.8125rem;
+  --step-0: 1rem;
+  --step-1: 1.1875rem;
+  --step-2: 1.5rem;
+  --step-3: 2.125rem;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11161e; --surface: #18202b; --sunk: #1f2935; --fg: #e4e9f0; --muted: #9aa6b8; --line: #2c3746;
+    --accent: #7ea6e6; --accent-soft: #1d2b42; --sand: #e0a45a; --sand-soft: #33281a;
+    --bad: #f2887c; --bad-soft: #3a1f1d; --good: #7ccc93; --good-soft: #1b3324;
+    --code-bg: #0c1118; --code-fg: #e6ebf2;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11161e; --surface: #18202b; --sunk: #1f2935; --fg: #e4e9f0; --muted: #9aa6b8; --line: #2c3746;
+  --accent: #7ea6e6; --accent-soft: #1d2b42; --sand: #e0a45a; --sand-soft: #33281a;
+  --bad: #f2887c; --bad-soft: #3a1f1d; --good: #7ccc93; --good-soft: #1b3324;
+  --code-bg: #0c1118; --code-fg: #e6ebf2;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.shell {
+  max-width: 1180px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 48px;
+  padding-block: 40px 80px;
+}
+.toc {
+  position: sticky;
+  top: calc(env(safe-area-inset-top, 0px) + 24px);
+  align-self: start;
+  font-size: var(--step--1);
+  display: grid;
+  gap: 4px;
+}
+.toc .toc-title { font-family: var(--font-display); font-weight: 500; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.toc a { color: var(--muted); text-decoration: none; padding: 4px 10px; border-radius: 6px; border-left: 2px solid transparent; }
+.toc a:hover, .toc a:focus-visible { color: var(--fg); background: var(--sunk); outline: none; }
+.toc a.sub { padding-left: 22px; }
+
+/* Узкий экран: одна колонка, оглавление – строка ссылок в начале страницы, без прилипания */
+@media (max-width: 900px) {
+  .shell { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-block: 24px 60px; }
+  .toc {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .toc .toc-title { width: 100%; margin-bottom: 2px; }
+  .toc a { border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; background: var(--surface); }
+  .toc a.sub { display: none; }
+}
+
+main { min-width: 0; display: grid; gap: 64px; }
+section { display: grid; gap: 20px; min-width: 0; scroll-margin-top: 24px; }
+.prose { max-width: 68ch; }
+h1, h2, h3 { text-wrap: balance; margin: 0; }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: var(--step-3); line-height: 1.15; letter-spacing: -0.01em; }
+h2 { font-family: var(--font-display); font-weight: 500; font-size: var(--step-2); line-height: 1.25; }
+h3 { font-size: var(--step-1); font-weight: 600; line-height: 1.35; }
+p { margin: 0; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sand); }
+.lead { font-size: var(--step-1); color: var(--muted); max-width: 62ch; }
+.muted { color: var(--muted); }
+a { color: var(--accent); }
+code, .mono { font-family: var(--font-mono); font-size: 0.875em; }
+:not(pre) > code { background: var(--sunk); padding: 1px 5px; border-radius: 4px; }
+ul.plain { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+
+/* Hero */
+.hero { display: grid; gap: 18px; padding-bottom: 8px; }
+.status-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: var(--step--1); }
+.status { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-weight: 500; }
+.status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.s-created { color: #6b7280; background: color-mix(in srgb, #6b7280 14%, transparent); }
+.s-accepted { color: var(--accent); background: var(--accent-soft); }
+.s-progress { color: var(--sand); background: var(--sand-soft); }
+.s-done { color: var(--good); background: var(--good-soft); }
+.arrow { color: var(--muted); }
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.fact { background: var(--surface); padding: 14px 16px; display: grid; gap: 2px; align-content: start; }
+.fact b { font-family: var(--font-display); font-weight: 500; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.fact span { font-size: var(--step--1); color: var(--muted); line-height: 1.4; }
+@media (max-width: 640px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Tables */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.9375rem; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; font-size: var(--step--1); color: var(--muted); background: var(--sunk); white-space: nowrap; }
+tr:last-child td { border-bottom: none; }
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hot { color: var(--bad); font-weight: 600; }
+
+/* Diagrams */
+.diagram { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; overflow-x: auto; }
+.diagram pre.mermaid { margin: 0; background: transparent; font-family: var(--font-body); }
+.caption { font-size: var(--step--1); color: var(--muted); }
+
+/* Callouts */
+.note { border-left: 3px solid var(--sand); background: var(--sand-soft); padding: 12px 16px; border-radius: 0 8px 8px 0; max-width: 72ch; }
+.note.bad { border-color: var(--bad); background: var(--bad-soft); }
+.note.good { border-color: var(--good); background: var(--good-soft); }
+
+/* Steps */
+.steps { counter-reset: step; display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; max-width: 72ch; }
+.steps li { counter-increment: step; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; }
+.steps li::before { content: counter(step); font-family: var(--font-mono); font-size: 0.8125rem; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+/* Code */
+.code-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 1000px) { .code-pair { grid-template-columns: minmax(0, 1fr); } }
+figure.code { margin: 0; min-width: 0; display: grid; gap: 6px; }
+figure.code figcaption { font-size: var(--step--1); color: var(--muted); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.tag { font-family: var(--font-mono); font-size: 0.6875rem; padding: 2px 7px; border-radius: 4px; letter-spacing: 0.04em; text-transform: uppercase; }
+.tag.before { color: var(--bad); background: var(--bad-soft); }
+.tag.after { color: var(--good); background: var(--good-soft); }
+.tag.neutral { color: var(--accent); background: var(--accent-soft); }
+pre.kt { margin: 0; background: var(--code-bg); color: var(--code-fg); border-radius: var(--radius); padding: 14px 16px; overflow-x: auto; font-family: var(--font-mono); font-size: 0.8125rem; line-height: 1.55; }
+pre.kt .k { color: var(--code-kw); }
+pre.kt .s { color: var(--code-str); }
+pre.kt .c { color: var(--code-com); font-style: italic; }
+pre.kt .n { color: var(--code-num); }
+pre.kt .bad { background: color-mix(in srgb, #f04438 26%, transparent); border-radius: 3px; }
+
+/* Algorithms cards */
+.algo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 760px) { .algo-grid { grid-template-columns: minmax(0, 1fr); } }
+.algo { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.formula { font-family: var(--font-mono); background: var(--sunk); padding: 8px 12px; border-radius: 6px; font-size: 0.875rem; overflow-x: auto; }
+
+/* Simulator */
+.sim { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; display: grid; gap: 16px; }
+.sim-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.segmented { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.segmented button { border: none; background: transparent; color: var(--muted); padding: 7px 14px; font: inherit; font-size: var(--step--1); cursor: pointer; }
+.segmented button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.segmented button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn { font: inherit; font-size: var(--step--1); font-weight: 500; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--sunk); color: var(--fg); cursor: pointer; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn:hover { filter: brightness(1.05); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.counter { font-family: var(--font-mono); font-size: var(--step--1); color: var(--muted); }
+.counter b { color: var(--fg); }
+.sim-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 640px) { .sim-cols { grid-template-columns: minmax(0, 1fr); } }
+.col { background: var(--sunk); border-radius: 8px; padding: 12px; display: grid; gap: 8px; align-content: start; min-height: 140px; min-width: 0; }
+.col h4 { margin: 0; font-size: var(--step--1); color: var(--muted); font-weight: 600; display: flex; justify-content: space-between; gap: 8px; }
+.row { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 7px 10px; font-size: 0.8125rem; display: flex; justify-content: space-between; gap: 8px; align-items: center; flex-wrap: wrap; }
+.row .id { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); overflow-wrap: anywhere; }
+.row.dup { border-color: var(--bad); background: var(--bad-soft); }
+.pill { font-size: 0.6875rem; padding: 1px 8px; border-radius: 999px; font-weight: 600; white-space: nowrap; }
+.pill.pending { color: var(--sand); background: var(--sand-soft); }
+.pill.ok { color: var(--good); background: var(--good-soft); }
+.pill.err { color: var(--bad); background: var(--bad-soft); }
+.log { font-family: var(--font-mono); font-size: 0.75rem; background: var(--code-bg); color: var(--code-fg); border-radius: 8px; padding: 10px 12px; max-height: 180px; overflow: auto; display: grid; gap: 3px; }
+.log .e { color: #f6a197; }
+.log .o { color: #9be0ad; }
+.log .i { color: #c3cddb; }
+.verdict { font-weight: 600; }
+.verdict.bad { color: var(--bad); }
+.verdict.good { color: var(--good); }
+
+/* Problem map */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: inherit; font-family: var(--font-mono); font-size: 0.75rem; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.chip-hint { font-size: var(--step--1); color: var(--muted); min-height: 1.6em; max-width: 72ch; }
+
+.adr-list { display: grid; gap: 14px; }
+.adr { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; display: grid; gap: 12px; transition: opacity .2s, border-color .2s; }
+.adr.dim { opacity: 0.35; }
+.adr.lit { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.adr-head { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: baseline; }
+.adr-num { font-family: var(--font-mono); font-size: var(--step--1); color: var(--sand); font-weight: 600; }
+.adr-head h3 { flex: 1 1 280px; }
+.rev { font-size: 0.6875rem; font-weight: 600; padding: 2px 8px; border-radius: 4px; white-space: nowrap; }
+.rev.low { color: var(--bad); background: var(--bad-soft); }
+.rev.mid { color: var(--sand); background: var(--sand-soft); }
+.rev.high { color: var(--good); background: var(--good-soft); }
+.adr-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; }
+@media (max-width: 760px) { .adr-body { grid-template-columns: minmax(0, 1fr); } }
+.adr-body > div { min-width: 0; display: grid; gap: 4px; align-content: start; }
+.label { font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.closes { display: flex; flex-wrap: wrap; gap: 4px; }
+.closes span { font-family: var(--font-mono); font-size: 0.6875rem; padding: 1px 7px; border-radius: 4px; background: var(--accent-soft); color: var(--accent); }
+details.more { border-top: 1px solid var(--line); padding-top: 10px; }
+details.more summary { cursor: pointer; font-size: var(--step--1); color: var(--accent); font-weight: 500; }
+details.more summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+details.more[open] summary { margin-bottom: 8px; }
+
+.scope { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 760px) { .scope { grid-template-columns: minmax(0, 1fr); } }
+.scope > div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; display: grid; gap: 8px; align-content: start; }
+
+footer { font-size: var(--step--1); color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+html { scroll-behavior: smooth; }
+</style>
+
+<div class="shell">
+  <nav class="toc" aria-label="Оглавление">
+    <div class="toc-title">Содержание</div>
+    <a href="#app">Приложение</a>
+    <a href="#now">Как устроено сейчас</a>
+    <a class="sub" href="#graph">Граф пакетов</a>
+    <a class="sub" href="#cycle">Скрытый цикл</a>
+    <a class="sub" href="#problems">Проблемы П1–П12</a>
+    <a href="#algorithms">Алгоритмы</a>
+    <a class="sub" href="#analyzer">Анализатор</a>
+    <a class="sub" href="#fakeapi">FakeApi</a>
+    <a class="sub" href="#sim">Демонстрация дублей</a>
+    <a class="sub" href="#target-algos">Новые алгоритмы</a>
+    <a href="#code">Код: до и после</a>
+    <a href="#adr">ADR и проблемы</a>
+    <a href="#plan">План этапа 4</a>
+  </nav>
+
+  <main>
+    <!-- HERO -->
+    <header class="hero">
+      <div class="eyebrow">Курсовая · Проектирование мобильных приложений · РУТ (МИИТ)</div>
+      <h1>Разбор «Городских услуг»</h1>
+      <p class="lead">Что делает приложение, почему его код трудно развивать, какие алгоритмы мы применили для анализа и какие 8 архитектурных решений (ADR) закрывают найденные проблемы.</p>
+      <div class="status-line" aria-label="Жизненный цикл заявки">
+        <span class="status s-created">Создана</span><span class="arrow">→</span>
+        <span class="status s-accepted">Принята</span><span class="arrow">→</span>
+        <span class="status s-progress">В работе</span><span class="arrow">→</span>
+        <span class="status s-done">Выполнена</span>
+      </div>
+      <div class="facts">
+        <div class="fact"><b>64 %</b><span>файлов зависят от <code>Models.kt</code> транзитивно</span></div>
+        <div class="fact"><b>8 / 6</b><span>fan-out / fan-in у <code>ServiceLocator</code></span></div>
+        <div class="fact"><b>10</b><span>нарушений архитектурных правил в 5 правилах из 10</span></div>
+        <div class="fact"><b>13 / 16</b><span>тестов проходят в исходном проекте</span></div>
+      </div>
+    </header>
+
+    <!-- APP -->
+    <section id="app">
+      <div class="eyebrow">Раздел 1</div>
+      <h2>Приложение</h2>
+      <div class="prose" style="display:grid;gap:12px">
+        <p>Житель входит по имени и паролю, выбирает городскую услугу из каталога (уборка снега, освещение, вывоз мусора), отправляет заявку с комментарием и адресом и следит за её статусом. Когда статус меняется, приложение показывает уведомление.</p>
+        <p>Сервера нет. Его имитирует класс <code>FakeApi</code>: он отвечает с задержкой 600–900 мс, сам двигает статусы заявок и падает по расписанию. Демо-доступ – <code>RUT / RUT</code>.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Экран</th><th>Сценарий</th><th>Данные</th></tr></thead>
+          <tbody>
+            <tr><td>LoginScreen</td><td>вход, сессия сохраняется между запусками</td><td>DataStore</td></tr>
+            <tr><td>ServicesScreen</td><td>каталог из 8 услуг, счётчик непрочитанных уведомлений</td><td>память (<code>AppState</code>)</td></tr>
+            <tr><td>ServiceDetailScreen</td><td>описание услуги и форма заявки</td><td>сеть, Room при сбое</td></tr>
+            <tr><td>RequestsScreen</td><td>история заявок с фильтром по статусу</td><td>Room + сеть</td></tr>
+            <tr><td>NotificationsScreen</td><td>изменения статусов</td><td>память (<code>AppState</code>)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted prose">Стек: Kotlin, Jetpack Compose, Material 3, ViewModel, Coroutines, Room 2.8, DataStore. Один Gradle-модуль, 23 файла, 1523 строки кода и 158 строк тестов.</p>
+    </section>
+
+    <!-- NOW -->
+    <section id="now">
+      <div class="eyebrow">Раздел 2 · этап 1 курсовой</div>
+      <h2>Как устроено сейчас</h2>
+      <p class="prose">Код разложен по пакетам, но границы между ними ничем не защищены. Два глобальных объекта связывают всё приложение: <code>ServiceLocator</code> выполняет всю работу с данными, <code>AppState</code> хранит всё состояние.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Компонент</th><th>Что делает</th><th>Почему это проблема</th></tr></thead>
+          <tbody>
+            <tr><td><code>ServiceLocator</code></td><td>создаёт сеть, БД, хранилище сессии и аналитику; выполняет вход, загрузку каталога, отправку заявки, синхронизацию</td><td>«бог-объект»: 169 строк, зависит от 6 пакетов, к нему обращаются 4 экрана из 5</td></tr>
+            <tr><td><code>AppState</code></td><td>сессия, каталог, выбранная услуга, ошибка, уведомления</td><td>у полей нет владельца: пишут 2 файла, читают 4</td></tr>
+            <tr><td><code>RequestResponse</code></td><td>заявка</td><td>это одновременно ответ сервера, Room-сущность и модель экрана</td></tr>
+            <tr><td><code>CityServicesApp</code></td><td>навигация на строках, опрос сервера каждые 30 с</td><td>бизнес-процесс привязан к Composable</td></tr>
+            <tr><td><code>domain/</code></td><td><code>RequestStatus</code>, <code>StatusRules</code>, <code>RequestValidator</code></td><td>почти не используется: статус ходит строкой</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="graph">Граф пакетов</h3>
+      <div class="diagram">
+<pre class="mermaid">
+flowchart TD
+  app["app · I=1.0"] --> core
+  app --> state
+  app --> ui_screen
+  core["core · ServiceLocator<br/>Ce=6"] --> analytic
+  core --> domain
+  core --> model
+  core --> network
+  core --> state
+  core --> storage
+  network --> model
+  storage --> model
+  state["state · AppState"] --> model
+  ui_screen["ui.screen"] --> core
+  ui_screen --> state
+  ui_screen --> model
+  ui_screen --> domain
+  ui_screen --> ui_component["ui.component"]
+  ui_component --> model
+  model["model · Ca=6<br/>зависит от Room"]
+</pre>
+      </div>
+      <p class="caption">Ca – сколько пакетов зависят от этого, Ce – от скольких зависит он, I = Ce / (Ca + Ce) – нестабильность. Пакет <code>model</code>: Ca = 6, абстрактность 0, при этом импортирует Room. По Мартину это «зона боли»: его трудно менять, а менять приходится часто.</p>
+
+      <h3 id="cycle">Скрытый цикл</h3>
+      <p class="prose">Анализ импортов циклов не нашёл. Но данные ходят по кругу через глобальный объект: экран вызывает <code>ServiceLocator</code>, тот пишет в <code>AppState</code>, а экран читает <code>AppState</code>. Пример ошибки: фоновый опрос заявок падает, пишет <code>lastError</code>, и текст «Не удалось обновить заявки» появляется на экране каталога.</p>
+      <div class="diagram">
+<pre class="mermaid">
+flowchart LR
+  Screens["Экраны"] ==>|"login, loadServices, submitRequest"| SL[("ServiceLocator")]
+  SL ==>|"services, lastError, notifications"| AS[("AppState")]
+  AS -.->|"services, lastError, notifications"| Screens
+  App["CityServicesApp"] ==>|"selectedService"| AS
+  Notif["NotificationsScreen"] ==>|"isRead = true в обход"| AS
+</pre>
+      </div>
+
+      <h3 id="problems">Проблемы П1–П12</h3>
+      <p class="prose muted">Эти проблемы граф не показывает: их нашли чтением кода. Номера используются в ADR.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>№</th><th>Проблема</th><th>Где</th><th>Следствие</th></tr></thead>
+          <tbody id="problem-table"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ALGORITHMS -->
+    <section id="algorithms">
+      <div class="eyebrow">Раздел 3</div>
+      <h2>Алгоритмы</h2>
+      <p class="prose">В проекте 3 группы алгоритмов: анализатор архитектуры, который мы написали для этапа 1; имитация сервера в <code>FakeApi</code>; алгоритмы доставки и синхронизации заявок, которые вводят ADR.</p>
+
+      <h3 id="analyzer">Анализатор архитектуры <code>tools/arch/analyze.py</code></h3>
+      <ol class="steps">
+        <li><span><b>Разбор файлов.</b> Для каждого <code>.kt</code> убрать комментарии (своим маленьким лексером, чтобы не трогать строки), найти <code>package</code>, <code>import</code> и верхнеуровневые объявления.</span></li>
+        <li><span><b>Рёбра «файл → файл».</b> Ребро есть, если файл импортирует символ другого файла, или использует символ из того же пакета. Второй случай важен для Kotlin: внутри пакета импорт не нужен, и простой разбор импортов пропустил бы, например, <code>AppDatabase → RequestDao</code>.</span></li>
+        <li><span><b>Свёртка.</b> Рёбра файлов сворачиваются в рёбра пакетов, пакеты – в слои.</span></li>
+        <li><span><b>Метрики, циклы, радиус изменений, правила</b> – ниже.</span></li>
+      </ol>
+      <div class="algo-grid">
+        <div class="algo">
+          <h3>Метрики Мартина</h3>
+          <div class="formula">I = Ce / (Ca + Ce)<br>A = абстрактные типы / все типы<br>D = |A + I − 1|</div>
+          <p>D – расстояние от «главной последовательности». Устойчивый и конкретный пакет (I ≈ 0, A ≈ 0) имеет D ≈ 1: от него многое зависит, а абстракций, которые позволили бы менять его безопасно, нет.</p>
+        </div>
+        <div class="algo">
+          <h3>Поиск циклов: алгоритм Тарьяна</h3>
+          <p>Обход в глубину с двумя метками на вершину: порядок входа <code>index</code> и минимальный достижимый порядок <code>low</code>. Когда <code>low == index</code>, вершины на стеке образуют компоненту сильной связности. Компонента больше одной вершины – цикл.</p>
+          <div class="formula">O(V + E): 23 вершины и 42 ребра</div>
+        </div>
+        <div class="algo">
+          <h3>Радиус изменений</h3>
+          <p>Для каждого файла – обратное транзитивное замыкание: все файлы, которые зависят от него напрямую или через других. Обход в ширину по перевёрнутому графу.</p>
+          <div class="formula">Models.kt → 14 из 22 файлов (64 %)</div>
+        </div>
+        <div class="algo">
+          <h3>Архитектурные правила</h3>
+          <p>10 правил вида «пакет X не зависит от Y» (R1–R9) и поиск <code>object</code> с изменяемым состоянием (R10). Для каждого нарушения – файл и номера строк. Флаг <code>--strict</code> возвращает код 1: это фитнес-функция для CI на этапе 4.</p>
+        </div>
+      </div>
+
+      <h3 id="fakeapi">Имитация сервера <code>FakeApi</code></h3>
+      <p class="prose">Сбои детерминированы, а не случайны. Это хорошая идея: сбой можно воспроизвести. Но счётчик вызовов <b>один на все методы</b>, поэтому сбой зависит от того, что пользователь делал до этого (П11).</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Метод</th><th>Сбой</th><th>Что видит клиент</th><th>Задержка</th></tr></thead>
+          <tbody>
+            <tr><td><code>createRequest</code></td><td class="num">каждый 5-й вызов</td><td><b>сервер регистрирует заявку</b>, клиент получает <code>IOException</code></td><td class="num">900 мс</td></tr>
+            <tr><td><code>getServices</code></td><td class="num">каждый 7-й</td><td><code>IOException</code></td><td class="num">800 мс</td></tr>
+            <tr><td><code>login</code></td><td class="num">каждый 11-й</td><td>«Сервер авторизации недоступен»</td><td class="num">700 мс</td></tr>
+            <tr><td><code>getRequests</code></td><td class="num">каждый 13-й</td><td><code>IOException</code>; при успехе каждая незавершённая заявка с вероятностью 35 % переходит на шаг вперёд</td><td class="num">600 мс</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="sim">Демонстрация: откуда берутся дубли</h3>
+      <p class="prose">Счётчик стоит на 4: вход и загрузка каталога уже были, 2 заявки отправлены. Следующая отправка – 5-й вызов: сервер примет заявку, но ответ не дойдёт. Нажмите «Отправить заявку», затем «Синхронизировать». Потом переключитесь на ADR-006 и повторите.</p>
+      <div class="sim" id="simulator">
+        <div class="sim-head">
+          <div class="segmented" role="group" aria-label="Версия кода">
+            <button type="button" id="mode-before" aria-pressed="true">Исходный код</button>
+            <button type="button" id="mode-after" aria-pressed="false">После ADR-006</button>
+          </div>
+          <div class="counter" id="sim-counter"></div>
+        </div>
+        <div class="controls">
+          <button type="button" class="btn primary" id="act-submit">Отправить заявку</button>
+          <button type="button" class="btn" id="act-retry">Повторить отправку (WorkManager)</button>
+          <button type="button" class="btn" id="act-sync">Синхронизировать</button>
+          <button type="button" class="btn" id="act-reset">Сначала</button>
+        </div>
+        <div class="sim-cols">
+          <div class="col"><h4><span>Сервер (FakeApi)</span><span id="srv-count"></span></h4><div id="srv-list" style="display:grid;gap:6px"></div></div>
+          <div class="col"><h4><span>Телефон (Room)</span><span id="loc-count"></span></h4><div id="loc-list" style="display:grid;gap:6px"></div></div>
+        </div>
+        <div id="sim-verdict" class="verdict"></div>
+        <div class="log" id="sim-log" aria-live="polite"></div>
+      </div>
+
+      <h3 id="target-algos">Новые алгоритмы из ADR</h3>
+      <div class="algo-grid">
+        <div class="algo">
+          <h3>Доставка заявки (ADR-006)</h3>
+          <p>Transactional outbox: заявка сначала записывается в Room с клиентским UUID, потом фоновая задача доставляет её. Сервер, который уже видел этот UUID, возвращает существующую заявку.</p>
+          <div class="formula">как минимум один раз + идемпотентный сервер = ровно один раз</div>
+        </div>
+        <div class="algo">
+          <h3>Сопоставление при синхронизации (ADR-007)</h3>
+          <p>Ключ строки: <code>clientRequestId</code>, если он есть, иначе <code>"server-" + serverId</code>. Ключ детерминирован, поэтому повторный опрос не создаёт дублей даже для 4 демо-заявок без клиентского id. Локальные заявки, которых нет в ответе, не удаляются.</p>
+        </div>
+        <div class="algo">
+          <h3>Классификация переходов (ADR-007)</h3>
+          <div class="table-wrap" style="border:none">
+            <table>
+              <tbody>
+                <tr><td>вперёд на шаг</td><td>статус + уведомление</td></tr>
+                <tr><td>вперёд через шаг</td><td>статус + одно уведомление</td></tr>
+                <tr><td>назад</td><td>статус, без уведомления, <code>ContractViolation</code></td></tr>
+                <tr><td>неизвестный</td><td>статус не меняется, <code>ContractViolation</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="caption">Уведомление создаётся в одной транзакции со статусом. Уникальный индекс <code>(request_id, to_status)</code> не даёт двум параллельным опросам создать 2 уведомления.</p>
+        </div>
+        <div class="algo">
+          <h3>Адаптивный опрос (ADR-007)</h3>
+          <ul class="plain">
+            <li>приложение не видно – опроса нет;</li>
+            <li>все заявки выполнены – опроса нет;</li>
+            <li>есть активные заявки – каждые 30 с;</li>
+            <li>ошибка сети – задержка удваивается до 5 мин;</li>
+            <li>открыт экран заявок – опрос сразу.</li>
+          </ul>
+          <p class="caption">Сейчас клиент делает 120 запросов в час всегда, даже если обновлять нечего.</p>
+        </div>
+      </div>
+      <div class="diagram">
+<pre class="mermaid">
+stateDiagram-v2
+  [*] --> Pending: enqueue() – запись в Room
+  Pending --> Delivered: сервер вернул заявку
+  Pending --> Pending: нет сети или тайм-аут – повтор с задержкой
+  Pending --> Rejected: сервер отклонил адрес
+  Delivered --> [*]
+</pre>
+      </div>
+      <p class="caption">Жизненный цикл доставки (ADR-006). Он не зависит от статуса заявки: статус описывает работу городской службы, доставка – путь заявки до сервера.</p>
+    </section>
+
+    <!-- CODE -->
+    <section id="code">
+      <div class="eyebrow">Раздел 4</div>
+      <h2>Код: до и после</h2>
+      <p class="prose">Слева – фрагменты исходного проекта, справа – как этот код будет выглядеть по ADR. Подсвечены строки, в которых находится проблема.</p>
+
+      <h3>Отправка заявки при сбое сети</h3>
+      <div class="code-pair">
+        <figure class="code">
+          <figcaption><span class="tag before">до</span> core/ServiceLocator.kt:134</figcaption>
+<pre class="kt"><span class="k">catch</span> (exception: Exception) {
+    <span class="c">// Сеть упала. Данные сохраняем локально.</span>
+    <span class="k">val</span> local = RequestResponse(
+<span class="bad">        id = System.currentTimeMillis(),</span>
+        userId = AppState.userId,
+        serviceId = serviceId,
+<span class="bad">        status = <span class="s">"Создана"</span>,</span>
+        comment = comment,
+        address = address,
+        createdAt = Clock.System.now()
+    )
+    db.requestDao().insert(request = local)
+<span class="bad">    <span class="s">"Не удалось отправить заявку. Заявка сохранена локально."</span></span>
+}</pre>
+        </figure>
+        <figure class="code">
+          <figcaption><span class="tag after">после</span> RequestRepository · ADR-003, ADR-006</figcaption>
+<pre class="kt"><span class="k">override suspend fun</span> enqueue(draft: RequestDraft): RequestId {
+    <span class="k">val</span> id = RequestId(UUID.randomUUID().toString())
+    dao.insert(
+        RequestEntity(
+            id = id.value,
+            userId = userId.value,      <span class="c">// из конструктора</span>
+            serviceId = draft.serviceId.value,
+            comment = draft.comment,
+            address = draft.address,
+            status = RequestStatus.CREATED.name,
+            delivery = DeliveryState.PENDING.name,
+        )
+    )
+    outbox.schedule()                 <span class="c">// WorkManager, KEEP</span>
+    <span class="k">return</span> id
+}</pre>
+        </figure>
+      </div>
+      <p class="prose muted">Было: id из часов, статус строкой, глобальный <code>userId</code>, текст ошибки для UI в слое данных. Стало: UUID, который станет ключом идемпотентности; <code>userId</code> из графа сессии; ошибок нет вообще, потому что запись в Room не зависит от сети.</p>
+
+      <h3>Чтение истории заявок</h3>
+      <div class="code-pair">
+        <figure class="code">
+          <figcaption><span class="tag before">до</span> storage/RequestDao.kt, core/ServiceLocator.kt:204</figcaption>
+<pre class="kt"><span class="k">@Query</span>(<span class="s">"SELECT * FROM requests ORDER BY createdAt DESC"</span>)
+<span class="k">suspend fun</span> all(): List&lt;RequestResponse&gt;
+
+<span class="c">// Фильтр существует, но не используется</span>
+<span class="k">@Query</span>(<span class="s">"SELECT * FROM requests WHERE userId = :userId …"</span>)
+<span class="k">suspend fun</span> forUser(userId: Long): List&lt;RequestResponse&gt;
+
+<span class="k">suspend fun</span> loadLocalRequests() =
+<span class="bad">    db.requestDao().all()</span></pre>
+        </figure>
+        <figure class="code">
+          <figcaption><span class="tag after">после</span> UserGraph · ADR-002</figcaption>
+<pre class="kt"><span class="k">class</span> UserGraph(
+    <span class="k">val</span> session: Session,
+    app: AppGraph,
+) : ViewModelStoreOwner, Closeable {
+    <span class="k">val</span> requests: RequestRepository =
+        RoomRequestRepository(session.userId, app.db.requestDao())
+
+    <span class="k">override val</span> viewModelStore = ViewModelStore()
+    <span class="k">override fun</span> close() {
+        sessionScope.cancel()      <span class="c">// опрос, подписки</span>
+        viewModelStore.clear()     <span class="c">// ViewModel сессии</span>
+    }
+}</pre>
+        </figure>
+      </div>
+      <p class="prose muted">Фильтр по пользователю нельзя забыть: репозиторий создаётся с <code>UserId</code> и не умеет читать чужие заявки. Выход из аккаунта – один вызов <code>close()</code>.</p>
+
+      <h3>Состояние экрана заявок</h3>
+      <div class="code-pair">
+        <figure class="code">
+          <figcaption><span class="tag before">до</span> ui/screen/RequestsScreen.kt:103</figcaption>
+<pre class="kt"><span class="c">// в теле Composable, при каждой рекомпозиции</span>
+<span class="bad"><span class="k">val</span> visible = viewModel.requests</span>
+<span class="bad">    .filter { it.status == filter }</span>
+<span class="bad">    .sortedByDescending { it.createdAt }</span>
+
+<span class="k">when</span> {
+<span class="bad">    viewModel.loading &amp;&amp; visible.isEmpty() -&gt; Spinner()</span>
+    visible.isEmpty() -&gt; Text(<span class="s">"Заявок пока нет"</span>)
+    <span class="k">else</span> -&gt; LazyColumn { items(visible) { … } }  <span class="c">// без key</span>
+}</pre>
+        </figure>
+        <figure class="code">
+          <figcaption><span class="tag after">после</span> ViewModel + чистая функция · ADR-004</figcaption>
+<pre class="kt"><span class="k">sealed interface</span> RequestsUiState {
+    <span class="k">data object</span> Loading : RequestsUiState
+    <span class="k">data class</span> Empty(<span class="k">val</span> filter: StatusFilter) : RequestsUiState
+    <span class="k">data class</span> Content(<span class="k">val</span> items: List&lt;RequestItem&gt;, …) : RequestsUiState
+}
+
+<span class="c">// вся логика экрана, тест без корутин</span>
+<span class="k">internal fun</span> requestsUiState(
+    requests: List&lt;ServiceRequest&gt;?,
+    filter: StatusFilter,
+    sync: SyncStatus,
+): RequestsUiState = …</pre>
+        </figure>
+      </div>
+      <p class="prose muted">Комбинация флагов «загрузка и пустой список» больше не существует как отдельный случай: тип <code>sealed</code> перечисляет все допустимые состояния.</p>
+    </section>
+
+    <!-- ADR -->
+    <section id="adr">
+      <div class="eyebrow">Раздел 5 · этап 2 курсовой</div>
+      <h2>ADR и проблемы, которые они решают</h2>
+      <p class="prose">Главная мысль: большинство дефектов – это код, который живёт дольше или меньше, чем данные, с которыми он работает. Поэтому центральные решения – о времени жизни и владении, а библиотеки вторичны.</p>
+      <p class="prose muted">Нажмите на проблему, чтобы увидеть, какие ADR её закрывают.</p>
+      <div class="chips" id="chips" role="group" aria-label="Фильтр по проблеме"></div>
+      <div class="chip-hint" id="chip-hint">Выбрано: все ADR.</div>
+      <div class="adr-list" id="adr-list"></div>
+    </section>
+
+    <!-- PLAN -->
+    <section id="plan">
+      <div class="eyebrow">Раздел 6 · этапы 3 и 4</div>
+      <h2>План реализации</h2>
+      <ol class="steps">
+        <li><span>Создать 8 Gradle-модулей и перенести код без изменений. Приложение работает как раньше.</span></li>
+        <li><span>Вынести доменные модели, value-классы id и мапперы (ADR-001).</span></li>
+        <li><span>Прототип: корень навигации с двумя пользователями и хранилищем ViewModel в <code>UserGraph</code> (ADR-005).</span></li>
+        <li><span>Ввести <code>AppGraph</code> и <code>UserGraph</code> рядом с <code>ServiceLocator</code> и переводить экраны по одному (ADR-002, паттерн strangler fig).</span></li>
+        <li><span>Репозитории и ViewModel с <code>sealed</code>-состоянием (ADR-003, ADR-004). Удалить <code>ServiceLocator</code> и <code>AppState</code>.</span></li>
+        <li><span>Outbox, синхронизация и уведомления в Room (ADR-006, ADR-007).</span></li>
+        <li><span>Включить <code>analyze.py --strict</code> и все тесты в CI (ADR-008).</span></li>
+      </ol>
+      <div class="scope">
+        <div>
+          <h3>Обязательно</h3>
+          <ul class="plain">
+            <li>8 модулей, <code>internal</code> DTO и Entity</li>
+            <li>графы <code>AppGraph</code> / <code>UserGraph</code>, <code>SessionManager</code></li>
+            <li>репозитории на Room и <code>Flow</code>, ошибки-типы</li>
+            <li>5 ViewModel с <code>sealed</code> состоянием и тестами</li>
+            <li>навигация по состоянию сессии</li>
+            <li>outbox, ключ идемпотентности, WorkManager</li>
+            <li>синхронизация, уведомления в одной транзакции</li>
+            <li><code>analyze.py --strict</code> для нескольких модулей</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Необязательно</h3>
+          <ul class="plain">
+            <li>правила R11–R16 в анализаторе</li>
+            <li>convention-плагины в <code>build-logic</code></li>
+            <li>случайный разброс задержки опроса</li>
+            <li>диалог при выходе с неотправленными заявками</li>
+            <li>повторная отправка отклонённой заявки</li>
+            <li>удаление заявок старше 90 дней</li>
+            <li>отчёты компилятора Compose, метрики доставки</li>
+          </ul>
+        </div>
+      </div>
+      <p class="prose muted">Оценка: после обязательной части около 3000 строк кода и 800 строк тестов. Базовая сборка исходного проекта проходит: APK собирается, падают 3 теста, сломанные в исходнике намеренно (П11, П12). После этапа 4 должны проходить все.</p>
+    </section>
+
+    <footer>Источники: <code>docs/analysis/report.md</code>, <code>docs/adr/</code>, исходный код в ветке <code>coursework</code>. Метрики посчитаны скриптом <code>tools/arch/analyze.py</code>.</footer>
+  </main>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------- Проблемы П1–П12 ----------
+  var problems = [
+    ["П1", "Локальная заявка получает id = currentTimeMillis()", "ServiceLocator.kt:140", "дубль после синхронизации"],
+    ["П2", "Нет повторной отправки", "ServiceLocator.kt:134–153", "локальная заявка навсегда «Создана»"],
+    ["П3", "История без фильтра по пользователю", "ServiceLocator.kt:204", "видны чужие заявки"],
+    ["П4", "Адрес не проверяется, правила в 2 местах", "ServiceLocator.kt:115", "заявка без адреса"],
+    ["П5", "Опрос сервера внутри Composable", "CityServicesApp.kt:43", "жизненный цикл задаёт UI"],
+    ["П6", "Запись состояния во время композиции", "CityServicesApp.kt:84", "лишняя рекомпозиция"],
+    ["П7", "Уведомления в памяти, var isRead", "NotificationsScreen.kt:66", "счётчик не обновляется, данные теряются"],
+    ["П8", "LazyColumn без key", "3 экрана", "лишние перерисовки"],
+    ["П9", "Фильтр и сортировка в композиции", "RequestsScreen.kt:103", "работа при каждой рекомпозиции"],
+    ["П10", "Неизвестный статус молча красный", "StatusBadge.kt:29", "ошибка контракта не видна"],
+    ["П11", "Общий счётчик сбоев FakeApi", "FakeApi.kt:24", "тесты зависят от порядка"],
+    ["П12", "Аналитика пишет в android.util.Log", "AnalyticsTracker.kt:12", "нельзя проверить JVM-тестом"]
+  ];
+  var tbody = document.getElementById("problem-table");
+  problems.forEach(function (p) {
+    var tr = document.createElement("tr");
+    tr.innerHTML = '<td class="num"><b>' + p[0] + '</b></td><td>' + esc(p[1]) + '</td><td><code>' + esc(p[2]) + '</code></td><td>' + esc(p[3]) + '</td>';
+    tbody.appendChild(tr);
+  });
+
+  var rules = {
+    R1: "UI обращается к ServiceLocator (4 нарушения)",
+    R2: "UI читает AppState (2)",
+    R3: "UI зависит от сети или хранилища (0)",
+    R4: "UI вызывает аналитику напрямую (1)",
+    R5: "Модели зависят от Room (1)",
+    R6: "Домен зависит от Android (0, но домен почти пустой)",
+    R7: "Сеть отдаёт Room-сущности (косвенно нарушено)",
+    R8: "Бизнес-логика зависит от Compose (косвенно через AppState)",
+    R9: "Циклы между пакетами (0)",
+    R10: "Глобальное изменяемое состояние (2)"
+  };
+  var problemText = {};
+  problems.forEach(function (p) { problemText[p[0]] = p[1]; });
+
+  // ---------- ADR ----------
+  var adrs = [
+    { n: "001", t: "Антикоррупционный слой и типизированные модели", rev: "mid", revT: "обратимость средняя",
+      problem: "RequestResponse – это ответ сервера, Room-сущность и модель экрана. Переименование поля на сервере затрагивает 7 пакетов и миграцию БД. Неизвестный статус окрашивается в красный вместо явной ошибки.",
+      decision: "3 представления: DTO, Entity (internal в :core:data) и доменная модель. Мапперы на границе проверяют контракт. Идентификаторы – value-классы UserId, ServiceId, RequestId: перепутать два Long в createRequest больше нельзя.",
+      rejected: "Одна модель с enum-статусом – схема БД остаётся равна контракту сервера. DTO + доменная модель с @Entity – Room снова во всех слоях.",
+      scope: "доменные модели, internal DTO/Entity с Long/String, мапперы с тестами, ContractViolation",
+      closes: ["R5", "П10"] },
+    { n: "002", t: "Скоупы зависимостей: приложение и сессия", rev: "low", revT: "обратимость низкая",
+      problem: "userId, опрос, уведомления и запросы истории должны жить, пока пользователь вошёл. Сейчас они живут весь процесс в глобальных объектах. Каждая ошибка – забытая проверка «пользователь вошёл?».",
+      decision: "Два графа: AppGraph на процесс и UserGraph на сессию. Репозитории получают UserId в конструкторе. UserGraph.close() отменяет scope сессии и очищает ViewModel. DI-фреймворка нет: граф маленький, а Hilt плохо поддерживает пользовательские скоупы для ViewModel.",
+      rejected: "Hilt с @Singleton – это текущая архитектура на другой технологии. Hilt с собственным компонентом – нужен мост через EntryPoints, то есть тот же сервис-локатор.",
+      scope: "AppGraph, UserGraph, SessionManager, интерфейс Analytics, второй демо-пользователь",
+      closes: ["R1", "R4", "R10", "П3", "П5", "П12"] },
+    { n: "003", t: "Offline-first слой данных: один источник, один писатель", rev: "mid", revT: "обратимость средняя",
+      problem: "Таблицу заявок пишут 3 места, которые не знают друг о друге. Экран читает данные из двух источников и сам перезагружает их. Слой данных возвращает русские строки ошибок.",
+      decision: "Экраны читают только Room через Flow. У каждого поля один писатель: новую заявку – enqueue(), доставку – OutboxSender, статус – RequestSync. Ошибки – sealed DataError. Use case только там, где есть правило.",
+      rejected: "ViewModel работает с API и DAO – логика повторяется в 5 местах. Кеш в памяти – нет работы без сети.",
+      scope: "3 репозитория на Room и Flow, DataError, SubmitRequestUseCase, LoginUseCase",
+      closes: ["R3", "П3", "П4"] },
+    { n: "004", t: "Состояние экранов: UDF и чистые функции", rev: "high", revT: "обратимость высокая",
+      problem: "Состояние разбросано по 4 механизмам: AppState, remember, ViewModel, поле элемента списка. Невозможные комбинации флагов представимы. Фильтр выполняется при каждой рекомпозиции.",
+      decision: "У каждого экрана sealed UiState и ViewModel со StateFlow. Логика экрана – чистая функция requestsUiState(inputs), её тест – одна строка без корутин. Экран делится на Route и Screen.",
+      rejected: "MVI-редьюсер удваивает код на простых экранах. Circuit и Molecule переносят логику в Compose Runtime.",
+      scope: "5 ViewModel, sealed состояния, тесты чистых функций, key в LazyColumn",
+      closes: ["R2", "R8", "R10", "П7", "П8", "П9"] },
+    { n: "005", t: "Навигация как функция состояния сессии", rev: "high", revT: "обратимость высокая",
+      problem: "Экран и сессию синхронизируют вручную в 3 местах. При выходе экран входа показывается до очистки сессии. Аргумент перехода лежит в глобальном selectedService.",
+      decision: "Корень показывает граф по SessionState: Restoring, LoggedOut, LoggedIn. Внутри сессии – Navigation Compose с типизированными маршрутами. ViewModelStore сессии принадлежит UserGraph: ViewModel переживают поворот, но не выход.",
+      rejected: "Один NavHost с командами входа и выхода – 3 места остаются. Navigation 3 – меньше примеров для связки с SavedStateHandle.",
+      scope: "корень по SessionState, NavHost сессии, маршрут ServiceDetail(serviceId), прототип",
+      closes: ["П6"] },
+    { n: "006", t: "Доставка заявок: outbox и идемпотентность", rev: "low", revT: "обратимость низкая",
+      problem: "Каждый 5-й createRequest сервер принимает, а ответ теряется. Клиент сохраняет копию с id из часов – после синхронизации дубль. Повторной отправки нет – заявка может потеряться.",
+      decision: "Запись в Room с UUID, затем WorkManager доставляет заявку с этим UUID как ключом идемпотентности. Таблица 7 отказов, каждый – тест. FakeApi отклоняет адрес без номера дома, чтобы путь Rejected был воспроизводим.",
+      rejected: "Склейка дублей по полям – эвристика, ошибается в обе стороны. Повтор в памяти – пропадает при закрытии и создаёт дубли на сервере.",
+      scope: "RequestEntity с DeliveryState, OutboxWorker, OutboxReconciler, clientRequestId в FakeApi",
+      closes: ["П1", "П2", "П11"] },
+    { n: "007", t: "Адаптивный опрос и уведомления из переходов", rev: "high", revT: "обратимость высокая",
+      problem: "Опрос раз в 30 с живёт в Composable и работает, даже если обновлять нечего. Уведомления в памяти, статус и уведомление записываются не атомарно, параллельные опросы дают дубли уведомлений.",
+      decision: "Опрос в скоупе сессии, только при видимом приложении и активных заявках. Переход статуса классифицирует StatusRules. Уведомление пишется в той же транзакции Room, уникальный индекс исключает дубли. Источник обновлений за интерфейсом – позже push.",
+      rejected: "Фиксированный опрос в слое данных – дубли и потери остаются. Push (FCM) – нет сервера.",
+      scope: "RequestSync, сопоставление по clientRequestId или serverId, notifications в Room",
+      closes: ["П5", "П7"] },
+    { n: "008", t: "Модули по границам изменений и фитнес-функции", rev: "mid", revT: "обратимость средняя",
+      problem: "Один модуль: границы – только имена пакетов, компилятор разрешает любой импорт. Граница, которую ничто не проверяет, нарушается при первой срочной правке.",
+      decision: "8 модулей: домен (JVM), данные (internal), дизайн-система, 4 фичи, app. Модуль создаётся только там, где internal недостаточно. Каждое свойство из ADR-001…007 проверяет компилятор, analyze.py --strict или тест.",
+      rejected: "Один модуль и скрипт – нарушение находится, но не предотвращается. 11 технических модулей – 3 из них дают то же, что internal.",
+      scope: "8 модулей, analyze.py для нескольких модулей, --strict в CI",
+      closes: ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10"] }
+  ];
+
+  var list = document.getElementById("adr-list");
+  adrs.forEach(function (a) {
+    var el = document.createElement("article");
+    el.className = "adr";
+    el.id = "adr-" + a.n;
+    el.dataset.closes = a.closes.join(" ");
+    el.innerHTML =
+      '<div class="adr-head"><span class="adr-num">ADR-' + a.n + '</span><h3>' + esc(a.t) + '</h3><span class="rev ' + a.rev + '">' + a.revT + '</span></div>' +
+      '<div class="adr-body">' +
+        '<div><span class="label">Проблема</span><p>' + esc(a.problem) + '</p></div>' +
+        '<div><span class="label">Решение</span><p>' + esc(a.decision) + '</p></div>' +
+      '</div>' +
+      '<div><span class="label">Закрывает</span><div class="closes">' + a.closes.map(function (c) { return '<span title="' + esc(rules[c] || problemText[c] || "") + '">' + c + '</span>'; }).join("") + '</div></div>' +
+      '<details class="more"><summary>Отвергнутые варианты и обязательный объём</summary>' +
+        '<div class="adr-body"><div><span class="label">Почему не другие варианты</span><p>' + esc(a.rejected) + '</p></div>' +
+        '<div><span class="label">Обязательно на этапе 4</span><p>' + esc(a.scope) + '</p></div></div>' +
+      '</details>';
+    list.appendChild(el);
+  });
+
+  var chipBox = document.getElementById("chips");
+  var hint = document.getElementById("chip-hint");
+  var keys = ["Все"].concat(problems.map(function (p) { return p[0]; }), Object.keys(rules));
+  var current = "Все";
+  keys.forEach(function (k) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip";
+    b.textContent = k;
+    b.setAttribute("aria-pressed", k === current ? "true" : "false");
+    b.addEventListener("click", function () { select(k); });
+    chipBox.appendChild(b);
+  });
+  function select(k) {
+    current = k;
+    Array.prototype.forEach.call(chipBox.children, function (b) { b.setAttribute("aria-pressed", b.textContent === k ? "true" : "false"); });
+    var hits = [];
+    Array.prototype.forEach.call(list.children, function (el) {
+      var on = k === "Все" || el.dataset.closes.split(" ").indexOf(k) >= 0;
+      el.classList.toggle("dim", !on);
+      el.classList.toggle("lit", on && k !== "Все");
+      if (on) hits.push(el.id.replace("adr-", "ADR-"));
+    });
+    if (k === "Все") { hint.textContent = "Выбрано: все ADR."; return; }
+    var text = rules[k] || problemText[k] || "";
+    hint.textContent = k + " – " + text + ". Закрывают: " + (hits.length ? hits.join(", ") : "нет") + ".";
+  }
+
+  // ---------- Симулятор ----------
+  var mode = "before", calls, server, local, nextServerId, log, seq;
+  function reset() {
+    calls = 4; nextServerId = 100005; seq = 2; log = [];
+    server = [
+      { id: 100005, key: null, n: 1 },
+      { id: 100006, key: null, n: 2 }
+    ];
+    nextServerId = 100007;
+    local = mode === "before"
+      ? [{ id: "100005", n: 1, st: "Создана" }, { id: "100006", n: 2, st: "Создана" }]
+      : [{ id: "a3f1…", key: "a3f1…", serverId: 100005, n: 1, d: "DELIVERED" }, { id: "7c09…", key: "7c09…", serverId: 100006, n: 2, d: "DELIVERED" }];
+    if (mode === "after") { server[0].key = "a3f1…"; server[1].key = "7c09…"; }
+    push("i", "Состояние: вход, каталог и 2 заявки – 4 вызова API.");
+    render();
+  }
+  function push(kind, text) { log.unshift({ k: kind, t: text }); if (log.length > 40) log.pop(); }
+  function uuid() { var s = "0123456789abcdef", r = ""; for (var i = 0; i < 4; i++) r += s[Math.floor(Math.random() * 16)]; return r + "…"; }
+
+  function submit() {
+    seq += 1;
+    var n = seq;
+    if (mode === "before") {
+      calls += 1;
+      if (calls % 5 === 0) {
+        server.push({ id: nextServerId++, key: null, n: n });
+        var ts = String(1761400000000 + calls * 7919);
+        local.push({ id: ts, n: n, st: "Создана" });
+        push("e", "Вызов №" + calls + ": createRequest – сервер зарегистрировал заявку " + n + ", ответ потерян (IOException).");
+        push("i", "Клиент сохранил копию с id = currentTimeMillis() = " + ts + ". Повторной отправки не будет.");
+      } else {
+        var id = nextServerId++;
+        server.push({ id: id, key: null, n: n });
+        local.push({ id: String(id), n: n, st: "Создана" });
+        push("o", "Вызов №" + calls + ": createRequest – заявка " + n + " создана, id = " + id + ".");
+      }
+    } else {
+      var key = uuid();
+      local.push({ id: key, key: key, serverId: null, n: n, d: "PENDING" });
+      push("i", "enqueue(): заявка " + n + " записана в Room с ключом " + key + ", статус доставки PENDING.");
+      deliver(local[local.length - 1]);
+    }
+    render();
+  }
+  function deliver(row) {
+    calls += 1;
+    var existing = server.filter(function (s) { return s.key === row.key; })[0];
+    if (calls % 5 === 0) {
+      if (!existing) server.push({ id: nextServerId++, key: row.key, n: row.n });
+      push("e", "Вызов №" + calls + ": OutboxWorker отправил заявку " + row.n + " – сервер принял, ответ потерян. Заявка остаётся PENDING, задача повторится.");
+      return;
+    }
+    if (existing) {
+      row.serverId = existing.id; row.d = "DELIVERED";
+      push("o", "Вызов №" + calls + ": повтор с ключом " + row.key + " – сервер уже знает этот ключ и вернул заявку " + existing.id + ". Новая не создана.");
+    } else {
+      var id = nextServerId++;
+      server.push({ id: id, key: row.key, n: row.n });
+      row.serverId = id; row.d = "DELIVERED";
+      push("o", "Вызов №" + calls + ": заявка " + row.n + " доставлена, serverId = " + id + ".");
+    }
+  }
+  function retry() {
+    var pending = local.filter(function (r) { return r.d === "PENDING"; });
+    if (!pending.length) { push("i", "Очередь пуста: отправлять нечего."); render(); return; }
+    pending.forEach(deliver);
+    render();
+  }
+  function sync() {
+    calls += 1;
+    if (calls % 13 === 0) { push("e", "Вызов №" + calls + ": getRequests – IOException (каждый 13-й вызов). Данные не изменились."); render(); return; }
+    var added = 0;
+    if (mode === "before") {
+      server.forEach(function (s) {
+        var known = local.some(function (l) { return l.id === String(s.id); });
+        if (!known) { local.push({ id: String(s.id), n: s.n, st: "Создана" }); added++; }
+      });
+      push(added ? "e" : "o", "Вызов №" + calls + ": getRequests – сопоставление по id. " + (added ? "Добавлено строк: " + added + " (сервер не знает id из часов)." : "Новых строк нет."));
+    } else {
+      server.forEach(function (s) {
+        var key = s.key || ("server-" + s.id);
+        var row = local.filter(function (l) { return l.key === key; })[0];
+        // Статус доставки пишет только OutboxSender (ADR-003), синхронизация его не трогает
+        if (!row) { local.push({ id: key, key: key, serverId: s.id, n: s.n, d: "DELIVERED" }); added++; }
+      });
+      push("o", "Вызов №" + calls + ": getRequests – сопоставление по clientRequestId. " + (added ? "Добавлено строк: " + added + "." : "Дублей нет."));
+    }
+    render();
+  }
+
+  function render() {
+    document.getElementById("mode-before").setAttribute("aria-pressed", mode === "before");
+    document.getElementById("mode-after").setAttribute("aria-pressed", mode === "after");
+    document.getElementById("act-retry").disabled = mode === "before";
+    var next = calls + 1;
+    var willFail = [];
+    if (next % 5 === 0) willFail.push("createRequest");
+    if (next % 13 === 0) willFail.push("getRequests");
+    document.getElementById("sim-counter").innerHTML = "Вызовов API: <b>" + calls + "</b> · следующий №" + next + (willFail.length ? ' – <b style="color:var(--bad)">упадёт ' + willFail.join(" и ") + "</b>" : "");
+
+    var counts = {};
+    local.forEach(function (l) { counts[l.n] = (counts[l.n] || 0) + 1; });
+    var srvCounts = {};
+    server.forEach(function (s) { srvCounts[s.n] = (srvCounts[s.n] || 0) + 1; });
+
+    document.getElementById("srv-list").innerHTML = server.map(function (s) {
+      return '<div class="row' + (srvCounts[s.n] > 1 ? " dup" : "") + '"><span>Заявка ' + s.n + '</span><span class="id">id ' + s.id + (s.key ? " · key " + s.key : "") + '</span></div>';
+    }).join("");
+    document.getElementById("loc-list").innerHTML = local.map(function (l) {
+      var pill = mode === "before"
+        ? '<span class="pill pending">' + l.st + '</span>'
+        : (l.d === "PENDING" ? '<span class="pill pending">Ожидает отправки</span>' : '<span class="pill ok">Доставлена</span>');
+      return '<div class="row' + (counts[l.n] > 1 ? " dup" : "") + '"><span>Заявка ' + l.n + ' ' + pill + '</span><span class="id">' + esc(l.id) + '</span></div>';
+    }).join("");
+    document.getElementById("srv-count").textContent = server.length + " шт.";
+    document.getElementById("loc-count").textContent = local.length + " шт.";
+
+    var dups = Object.keys(counts).filter(function (k) { return counts[k] > 1; }).length + Object.keys(srvCounts).filter(function (k) { return srvCounts[k] > 1; }).length;
+    var pending = local.filter(function (l) { return l.d === "PENDING"; }).length;
+    var v = document.getElementById("sim-verdict");
+    if (dups) { v.className = "verdict bad"; v.textContent = "Дублей: " + dups + ". Пользователь видит одну заявку дважды."; }
+    else if (pending) { v.className = "verdict"; v.textContent = "Дублей нет. Заявок в очереди: " + pending + " – нажмите «Повторить отправку»."; }
+    else { v.className = "verdict good"; v.textContent = "Дублей нет: на сервере и в телефоне одинаковое число заявок."; }
+
+    document.getElementById("sim-log").innerHTML = log.map(function (e) { return '<div class="' + e.k + '">' + esc(e.t) + '</div>'; }).join("");
+  }
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  document.getElementById("mode-before").addEventListener("click", function () { mode = "before"; reset(); });
+  document.getElementById("mode-after").addEventListener("click", function () { mode = "after"; reset(); });
+  document.getElementById("act-submit").addEventListener("click", submit);
+  document.getElementById("act-retry").addEventListener("click", retry);
+  document.getElementById("act-sync").addEventListener("click", sync);
+  document.getElementById("act-reset").addEventListener("click", reset);
+  reset();
+})();
+</script>

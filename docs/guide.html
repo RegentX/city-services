@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Городские услуги: гид к защите</title>
+<style>
+:root {
+  --bg: #f6f7f9; --surface: #ffffff; --surface-2: #eef2f8; --text: #1b1f27; --muted: #5b6474;
+  --line: #dde2ea; --accent: #2b5ba8; --accent-soft: #e3ebf8; --ok: #2f7d4f; --ok-soft: #e4f3ea;
+  --warn: #9a6210; --warn-soft: #fbf0dc; --bad: #b3372f; --bad-soft: #f9e4e2;
+  --radius: 14px; --shadow: 0 1px 2px rgba(20,30,50,.06), 0 6px 20px rgba(20,30,50,.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12151b; --surface: #1a1f27; --surface-2: #222935; --text: #e7eaf0; --muted: #9aa3b2;
+    --line: #2c3340; --accent: #7ea6ec; --accent-soft: #23324d; --ok: #6cc795; --ok-soft: #1c3427;
+    --warn: #e0b066; --warn-soft: #3a2f1c; --bad: #ef8a82; --bad-soft: #3d2322; --shadow: none;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12151b; --surface: #1a1f27; --surface-2: #222935; --text: #e7eaf0; --muted: #9aa3b2;
+  --line: #2c3340; --accent: #7ea6ec; --accent-soft: #23324d; --ok: #6cc795; --ok-soft: #1c3427;
+  --warn: #e0b066; --warn-soft: #3a2f1c; --bad: #ef8a82; --bad-soft: #3d2322; --shadow: none;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+a { color: var(--accent); }
+code { font: 0.88em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--surface-2); padding: 1px 6px; border-radius: 6px; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+header.hero { padding: 48px 0 28px; }
+.kicker { color: var(--accent); font-weight: 600; letter-spacing: .02em; font-size: 14px; text-transform: uppercase; }
+h1 { font-size: clamp(28px, 5vw, 42px); line-height: 1.15; margin: 8px 0 12px; }
+.lead { font-size: 18px; color: var(--muted); max-width: 760px; margin: 0; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 28px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); }
+.stat b { display: block; font-size: 26px; line-height: 1.2; }
+.stat span { color: var(--muted); font-size: 14px; }
+nav.toc { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+nav.toc .wrap { display: flex; gap: 6px; overflow-x: auto; padding-top: 10px; padding-bottom: 10px; scrollbar-width: none; }
+nav.toc a { white-space: nowrap; text-decoration: none; color: var(--text); padding: 6px 12px; border-radius: 999px; font-size: 14px; background: var(--surface); border: 1px solid var(--line); }
+nav.toc a:hover { border-color: var(--accent); color: var(--accent); }
+section { padding: 40px 0 8px; }
+h2 { font-size: 28px; margin: 0 0 6px; }
+h3 { font-size: 20px; margin: 28px 0 8px; }
+.sub { color: var(--muted); margin: 0 0 20px; max-width: 780px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); }
+.card h4 { margin: 0 0 6px; font-size: 16px; }
+.card p { margin: 0; color: var(--muted); font-size: 15px; }
+.step { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 28px; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; margin: 16px 0; box-shadow: var(--shadow); }
+.step .num { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; font-size: 15px; margin-right: 8px; }
+.step h3 { margin-top: 0; display: flex; align-items: center; }
+.step ol, .step ul { padding-left: 20px; margin: 8px 0; }
+.step li { margin: 4px 0; }
+.shots { display: flex; gap: 14px; flex-wrap: wrap; justify-content: flex-end; }
+figure.phone { margin: 0; width: 200px; }
+figure.phone img { width: 100%; display: block; border-radius: 22px; border: 6px solid #1d2230; background: #1d2230; box-shadow: 0 8px 24px rgba(0,0,0,.18); cursor: zoom-in; }
+figure.phone figcaption { font-size: 13px; color: var(--muted); text-align: center; margin-top: 8px; line-height: 1.35; }
+.note { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 10px 14px; border-radius: 0 10px 10px 0; margin: 12px 0; font-size: 15px; }
+.note.ok { border-color: var(--ok); background: var(--ok-soft); }
+.note.warn { border-color: var(--warn); background: var(--warn-soft); }
+.tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); color: var(--muted); margin-right: 4px; }
+pre { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; overflow-x: auto; font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; background: var(--surface); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--surface-2); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+.tablewrap { overflow-x: auto; }
+.diagram { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; }
+.diagram img { width: 100%; display: block; }
+.flow { counter-reset: f; list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 8px; }
+.flow li { counter-increment: f; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px 10px 50px; position: relative; }
+.flow li::before { content: counter(f); position: absolute; left: 12px; top: 9px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 14px; }
+.qa-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 16px; align-items: center; }
+.qa-tools button { font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; }
+.qa-tools button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.qa-tools input { font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); min-width: 0; flex: 1 1 200px; }
+details.qa { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; margin: 8px 0; box-shadow: var(--shadow); }
+details.qa summary { cursor: pointer; padding: 12px 16px; font-weight: 600; list-style: none; display: flex; gap: 10px; align-items: baseline; }
+details.qa summary::-webkit-details-marker { display: none; }
+details.qa summary::before { content: "+"; color: var(--accent); font-weight: 700; width: 14px; flex: none; }
+details.qa[open] summary::before { content: "−"; }
+details.qa .a { padding: 0 16px 14px 40px; color: var(--text); }
+details.qa .a p { margin: 6px 0; }
+details.qa .a ul { margin: 6px 0; padding-left: 18px; }
+.stage-label { font-size: 12px; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 1px 8px; border-radius: 999px; flex: none; }
+footer { color: var(--muted); font-size: 14px; padding: 40px 0 60px; }
+.lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.82); display: none; align-items: center; justify-content: center; z-index: 20; padding: 16px; cursor: zoom-out; }
+.lightbox.on { display: flex; }
+.lightbox img { max-height: 92vh; max-width: 92vw; border-radius: 18px; }
+@media (max-width: 760px) {
+  .step { grid-template-columns: 1fr; padding: 16px; }
+  .shots { justify-content: center; }
+  figure.phone { width: calc(50% - 7px); max-width: 200px; }
+  details.qa .a { padding-left: 16px; }
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker">Курсовая работа · Проектирование мобильных приложений</div>
+    <h1>«Городские услуги»: что это, как пользоваться и что спросят на защите</h1>
+    <p class="lead">Android-приложение, в котором житель сообщает городу о проблеме: яма на дороге, неработающий фонарь, переполненный контейнер. В курсовой приложение исследовано, для него принято 8 архитектурных решений, по ним спроектирована новая архитектура, и она реализована в коде без потери функциональности.</p>
+    <div class="stats">
+      <div class="stat"><b>8</b><span>модулей вместо одного</span></div>
+      <div class="stat"><b>8</b><span>ADR с вариантами и обоснованием</span></div>
+      <div class="stat"><b>12</b><span>дефектов исходника устранено</span></div>
+      <div class="stat"><b>211</b><span>модульных тестов, все проходят</span></div>
+      <div class="stat"><b>0</b><span>нарушений архитектурных правил</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Разделы">
+  <div class="wrap">
+    <a href="#features">Функционал</a>
+    <a href="#howto">Как пользоваться</a>
+    <a href="#run">Как запустить</a>
+    <a href="#arch">Как устроено</a>
+    <a href="#stages">Этапы работы</a>
+    <a href="#qa">Вопросы на защите</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<section id="features">
+  <h2>Функционал</h2>
+  <p class="sub">Задание требует сохранить все сценарии исходного приложения. Они сохранены, а часть стала надёжнее.</p>
+  <div class="cards">
+    <div class="card"><h4>Вход</h4><p>Вход по логину и паролю. Пустые поля, неверный пароль и недоступный сервер дают разные сообщения. Сеанс сохраняется между запусками.</p></div>
+    <div class="card"><h4>Каталог услуг</h4><p>8 услуг по категориям: дороги, дворы, коммуникации. В шапке – имя пользователя и число непрочитанных уведомлений.</p></div>
+    <div class="card"><h4>Карточка услуги и заявка</h4><p>Описание услуги и форма: комментарий не короче 10 символов и адрес. Ошибки показываются у полей.</p></div>
+    <div class="card"><h4>Доставка заявки</h4><p>Заявка сразу сохраняется на телефоне и уходит на сервер в фоне. Без сети и после закрытия приложения она не теряется и не задваивается.</p></div>
+    <div class="card"><h4>История заявок</h4><p>Только свои заявки, новые сверху, фильтр по статусу. Видны пометки «Ожидает отправки» и «Отклонена» с причиной.</p></div>
+    <div class="card"><h4>Уведомления</h4><p>Одно уведомление на каждую смену статуса. Хранятся в базе, переживают перезапуск. Нажатие помечает уведомление прочитанным.</p></div>
+  </div>
+</section>
+
+<section id="howto">
+  <h2>Как пользоваться</h2>
+  <p class="sub">Скриншоты сняты с эмулятора Pixel 3a (Android 14) на собранной версии из ветки <code>coursework</code>. Нажмите на скриншот, чтобы увеличить.</p>
+
+  <div class="step">
+    <div>
+      <h3><span class="num">1</span>Войдите</h3>
+      <ol>
+        <li>Нажмите «Заполнить демо-доступ» или введите логин и пароль вручную.</li>
+        <li>Нажмите «Войти».</li>
+      </ol>
+      <p>Демо-пользователи: <code>RUT / RUT</code> и <code>user2 / user2</code>. Второй пользователь нужен, чтобы показать: чужие заявки не видны.</p>
+      <div class="note">Если нажать «Войти» с пустыми полями, приложение просит ввести логин и пароль. При неверном пароле появляется отдельное сообщение. Каждый 11-й вход FakeApi намеренно отвечает «сервер недоступен».</div>
+    </div>
+    <div class="shots">
+      <figure class="phone"><img src="guide/01_login.png" alt="Экран входа" loading="lazy"><figcaption>Экран входа</figcaption></figure>
+      <figure class="phone"><img src="guide/02_login_empty.png" alt="Ошибка: пустые поля" loading="lazy"><figcaption>Пустые поля</figcaption></figure>
+      <figure class="phone"><img src="guide/14_login_wrong.png" alt="Ошибка: неверный пароль" loading="lazy"><figcaption>Неверный пароль</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="step">
+    <div>
+      <h3><span class="num">2</span>Выберите услугу в каталоге</h3>
+      <p>Каталог показывает приветствие, кнопки «Мои заявки» и «Уведомления» и список услуг. Когда приходят уведомления, у кнопки появляется счётчик непрочитанных.</p>
+      <p>Кнопка «Выйти» завершает сеанс. Экран входа появляется только после очистки сохранённого сеанса, и кнопка «Назад» в каталог уже не вернёт.</p>
+    </div>
+    <div class="shots">
+      <figure class="phone"><img src="guide/05_catalog.png" alt="Каталог услуг" loading="lazy"><figcaption>Каталог</figcaption></figure>
+      <figure class="phone"><img src="guide/05b_catalog_badge.png" alt="Каталог со счётчиком уведомлений" loading="lazy"><figcaption>Счётчик уведомлений</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="step">
+    <div>
+      <h3><span class="num">3</span>Заполните заявку</h3>
+      <ol>
+        <li>Откройте услугу, например «Дорожное покрытие».</li>
+        <li>Опишите проблему: не меньше 10 символов, пробелы по краям не считаются.</li>
+        <li>Укажите адрес с номером дома.</li>
+        <li>Нажмите «Создать заявку».</li>
+      </ol>
+      <div class="note">Проверка формы находится в одном месте – <code>RequestValidator</code> в доменном модуле. В исходнике адрес не проверялся вообще (дефект П4).</div>
+    </div>
+    <div class="shots">
+      <figure class="phone"><img src="guide/06_detail.png" alt="Карточка услуги" loading="lazy"><figcaption>Карточка услуги</figcaption></figure>
+      <figure class="phone"><img src="guide/07_form_error.png" alt="Ошибки у полей формы" loading="lazy"><figcaption>Ошибки у полей</figcaption></figure>
+      <figure class="phone"><img src="guide/08_form_filled.png" alt="Заполненная форма" loading="lazy"><figcaption>Форма заполнена</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="step">
+    <div>
+      <h3><span class="num">4</span>Посмотрите, как заявка доставляется</h3>
+      <p>Сразу после нажатия открывается история. Новая заявка уже там, с пометкой «Ожидает отправки». Через секунду её отправляет WorkManager, и у неё появляется номер с сервера.</p>
+      <ul>
+        <li>Если ответ сервера потерялся (FakeApi делает так с каждым 5-м созданием), заявка уходит повторно с тем же ключом, и дубля нет.</li>
+        <li>Если в адресе нет номера дома, сервер отклоняет заявку. Она остаётся в истории с пометкой «Отклонена» и причиной.</li>
+      </ul>
+    </div>
+    <div class="shots">
+      <figure class="phone"><img src="guide/09_pending.png" alt="Заявка ожидает отправки" loading="lazy"><figcaption>«Ожидает отправки»</figcaption></figure>
+      <figure class="phone"><img src="guide/10_requests.png" alt="Заявка доставлена и получила номер" loading="lazy"><figcaption>Доставлена, есть номер</figcaption></figure>
+      <figure class="phone"><img src="guide/16_rejected.png" alt="Сервер отклонил заявку" loading="lazy"><figcaption>Отклонена сервером</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="step">
+    <div>
+      <h3><span class="num">5</span>Следите за статусами</h3>
+      <p>Статусы меняет «сервер»: Создана → Принята → В работе → Выполнена. Приложение опрашивает его раз в 30 секунд, но только пока приложение открыто и есть незавершённые заявки. Кнопка «Обновить» и открытие истории запускают опрос сразу.</p>
+      <p>Фильтры сверху оставляют заявки с одним статусом. Отклонённые сервером заявки видны только в фильтре «Все».</p>
+    </div>
+    <div class="shots">
+      <figure class="phone"><img src="guide/11_requests_filter.png" alt="Фильтр В работе" loading="lazy"><figcaption>Фильтр «В работе»</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="step">
+    <div>
+      <h3><span class="num">6</span>Читайте уведомления</h3>
+      <p>Каждая смена статуса вперёд даёт ровно одно уведомление. Оно записывается в базу в одной транзакции со статусом, поэтому не теряется и не задваивается. Нажатие на уведомление помечает его прочитанным, и счётчик в каталоге сразу уменьшается.</p>
+    </div>
+    <div class="shots">
+      <figure class="phone"><img src="guide/12_notifications.png" alt="Список уведомлений" loading="lazy"><figcaption>Уведомления</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="step">
+    <div>
+      <h3><span class="num">7</span>Выйдите и войдите другим пользователем</h3>
+      <p>Нажмите «Выйти» и войдите как <code>user2 / user2</code>. В истории будут только его заявки: заявок и уведомлений пользователя RUT не видно.</p>
+      <div class="note ok">В исходнике история не фильтровалась по пользователю (дефект П3). Теперь номер пользователя передаётся хранилищу при создании, и прочитать чужие данные оно просто не может.</div>
+    </div>
+    <div class="shots">
+      <figure class="phone"><img src="guide/15_user2_requests.png" alt="История второго пользователя" loading="lazy"><figcaption>История user2</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="run">
+  <h2>Как запустить</h2>
+  <p class="sub">Нужны JDK 21 и Android SDK. Проще всего открыть папку проекта в Android Studio и нажать Run. Из терминала:</p>
+<pre># собрать приложение
+./gradlew :app:assembleDebug
+
+# установить на запущенный эмулятор или телефон
+./gradlew :app:installDebug
+
+# все модульные тесты (211 штук)
+./gradlew testDebugUnitTest :core:domain:test
+
+# проверка архитектуры: граф, метрики и правила R1–R10, R16
+python3 tools/arch/analyze.py --strict --out build/arch
+python3 -m unittest tools/arch/test_analyze.py</pre>
+  <p>Те же команды запускает CI в <code>.github/workflows/ci.yml</code>. Если правило архитектуры нарушено, <code>analyze.py --strict</code> завершается с ошибкой, и сборка в CI не проходит.</p>
+</section>
+
+<section id="arch">
+  <h2>Как устроено</h2>
+  <p class="sub">Подробно – в <a href="overview.html">overview.html</a>, <a href="design/architecture.md">docs/design/architecture.md</a> и <a href="adr/README.md">docs/adr</a>. Здесь главное, что стоит помнить на защите.</p>
+
+  <h3>Модули</h3>
+  <div class="diagram"><img src="guide/modules.png" alt="Схема 8 модулей и зависимостей между ними" loading="lazy"></div>
+  <div class="tablewrap" style="margin-top:14px">
+  <table>
+    <tr><th>Модуль</th><th>Что внутри</th><th>Чего в нём быть не может</th></tr>
+    <tr><td><code>:core:domain</code></td><td>доменные модели, типы идентификаторов, интерфейсы хранилищ, сценарии использования, <code>StatusRules</code>, <code>RequestValidator</code></td><td>Android, Room, Compose – модуль собирается как чистый Kotlin</td></tr>
+    <tr><td><code>:core:data</code></td><td>Room, DataStore, FakeApi, DTO, преобразователи, хранилища, очередь доставки, опрос, <code>DataGraph</code></td><td>экраны; наружу виден только <code>DataGraph</code>, остальное <code>internal</code></td></tr>
+    <tr><td><code>:core:designsystem</code></td><td>тема, <code>StatusBadge</code>, <code>DeliveryBadge</code>, общие элементы, тексты статусов и ошибок</td><td>бизнес-логика и доступ к данным</td></tr>
+    <tr><td><code>:feature:*</code> (4 шт.)</td><td>экраны и их ViewModel: вход, каталог и заявка, история, уведомления</td><td><code>:core:data</code> и другие модули экранов</td></tr>
+    <tr><td><code>:app</code></td><td><code>AppGraph</code>, <code>UserGraph</code>, <code>SessionManager</code>, корень навигации</td><td>логика и работа с данными, только сборка</td></tr>
+  </table>
+  </div>
+
+  <h3>Области жизни объектов</h3>
+  <div class="cards">
+    <div class="card"><h4>AppGraph – всё время работы приложения</h4><p>База данных, сетевой клиент, WorkManager, аналитика.</p></div>
+    <div class="card"><h4>UserGraph – от входа до выхода</h4><p>Хранилища с номером пользователя, опрос сервера, ViewModel экранов сеанса. При выходе <code>close()</code> одним вызовом останавливает всё это.</p></div>
+    <div class="card"><h4>ViewModel – пока экран в стеке</h4><p>Не теряется при повороте экрана. Удаляется при выходе вместе с UserGraph.</p></div>
+  </div>
+
+  <h3>Отправка заявки, когда ответ потерялся</h3>
+  <ol class="flow">
+    <li>Заявка проверяется и записывается в Room: доставка <code>PENDING</code>, новый ключ <code>clientRequestId</code> (UUID). Экран сразу её показывает.</li>
+    <li>WorkManager запускает <code>OutboxWorker</code>, тот отправляет заявку вместе с ключом.</li>
+    <li>Сервер создаёт заявку, но ответ теряется. Задача получает ошибку сети и ставит повтор.</li>
+    <li>При повторе сервер находит заявку по тому же ключу и возвращает уже созданную.</li>
+    <li>Приложение пишет серверный номер в ту же строку базы. Дубля нет ни на телефоне, ни на сервере.</li>
+  </ol>
+</section>
+
+<section id="stages">
+  <h2>Этапы работы и где лежит результат</h2>
+  <div class="tablewrap">
+  <table>
+    <tr><th>Этап задания</th><th>Что сделано</th><th>Файлы</th></tr>
+    <tr><td>1. Архитектурное исследование</td><td>скрипт строит граф импортов и граф пакетов, считает метрики связности, ищет циклы, проверяет правила R1–R10; найдено 6 архитектурных проблем и 12 дефектов</td><td><code>tools/arch/analyze.py</code>, <code>docs/analysis/report.md</code>, <code>docs/analysis/generated/</code></td></tr>
+    <tr><td>2. ADR</td><td>8 решений по шаблону задания: контекст, 3 варианта, решение, обоснование, последствия</td><td><code>docs/adr/ADR-001…008</code></td></tr>
+    <tr><td>3. Проектирование</td><td>модули и границы, области жизни, интерфейсы, модели данных, состояния, сценарии, навигация</td><td><code>docs/design/architecture.md</code></td></tr>
+    <tr><td>4. Реализация</td><td>план из 17 задач, постепенная замена кода, 211 тестов, проверка архитектуры в CI</td><td>модули <code>core/*</code>, <code>feature/*</code>, <code>app</code>; <code>docs/plans/completed/</code></td></tr>
+  </table>
+  </div>
+</section>
+
+<section id="qa">
+  <h2>Вопросы на защите</h2>
+  <p class="sub">Вопросы составлены по тексту задания: что требуется на каждом этапе и по каким критериям оценивают. Ответы короткие, чтобы их можно было сказать вслух.</p>
+  <div class="qa-tools" role="toolbar" aria-label="Фильтр вопросов">
+    <button type="button" data-f="all" aria-pressed="true">Все</button>
+    <button type="button" data-f="0">Общие</button>
+    <button type="button" data-f="1">Этап 1</button>
+    <button type="button" data-f="2">Этап 2</button>
+    <button type="button" data-f="3">Этап 3</button>
+    <button type="button" data-f="4">Этап 4</button>
+    <button type="button" id="openAll">Раскрыть все</button>
+    <input type="search" id="qsearch" placeholder="Поиск по вопросам" aria-label="Поиск по вопросам">
+  </div>
+  <div id="qalist">
+
+  <details class="qa" data-s="0"><summary><span class="stage-label">Общее</span>Какая цель работы и что получилось в итоге?</summary><div class="a">
+    <p>Цель – исследовать архитектуру «Городских услуг», найти проблемы структуры и зависимостей, спроектировать и реализовать свою архитектуру без потери функциональности.</p>
+    <p>Итог: один модуль разделён на 8, удалены <code>ServiceLocator</code>, <code>AppState</code> и общая модель <code>Models.kt</code>, устранены 12 дефектов. Все 211 тестов проходят, нарушений архитектурных правил 0, и это проверяется в CI.</p>
+  </div></details>
+
+  <details class="qa" data-s="0"><summary><span class="stage-label">Общее</span>Что было главной проблемой исходного проекта?</summary><div class="a">
+    <p>У данных и фоновых процессов не было хозяина, и они жили не столько, сколько нужно:</p>
+    <ul>
+      <li><code>userId</code> в глобальном объекте читается после выхода;</li>
+      <li>опрос сервера живёт столько, сколько корневой экран;</li>
+      <li>уведомления хранятся только в памяти;</li>
+      <li>локальная копия заявки не знает, доставлена ли она.</li>
+    </ul>
+    <p>Отсюда и решения: области жизни (ADR-002), один хозяин у каждого поля (ADR-003), навигация по сеансу (ADR-005), явная доставка заявок (ADR-006).</p>
+  </div></details>
+
+  <details class="qa" data-s="0"><summary><span class="stage-label">Общее</span>Какой архитектурный шаблон вы использовали?</summary><div class="a">
+    <p>В задании сказано, что шаблон сам по себе не критерий. Поэтому я не подгонял проект под «чистую архитектуру», а брал то, что закрывает конкретную проблему:</p>
+    <ul>
+      <li>слои с отдельными моделями – против одной модели на всё;</li>
+      <li>MVVM с однонаправленным потоком данных – против состояния в общем объекте;</li>
+      <li>offline-first с outbox – против задвоения заявок;</li>
+      <li>модули по границам изменений – против отсутствия границ.</li>
+    </ul>
+    <p>У каждого решения есть ссылка на проблему из отчёта этапа 1.</p>
+  </div></details>
+
+  <details class="qa" data-s="1"><summary><span class="stage-label">Этап 1</span>Как вы строили граф импортов и граф модулей?</summary><div class="a">
+    <p>Скриптом <code>tools/arch/analyze.py</code>. Он читает все <code>.kt</code> файлы, разбирает <code>package</code> и <code>import</code>, а модули берёт из <code>settings.gradle.kts</code> и <code>build.gradle.kts</code>. Из этого строятся граф файлов, граф пакетов и граф модулей.</p>
+    <p>Результат лежит в <code>docs/analysis/generated/</code>: <code>graph.json</code>, Mermaid-диаграммы и <code>metrics.md</code>. У скрипта есть 29 собственных тестов.</p>
+  </div></details>
+
+  <details class="qa" data-s="1"><summary><span class="stage-label">Этап 1</span>Какие метрики вы считали и что они показали?</summary><div class="a">
+    <p>Метрики Мартина для каждого пакета: Ca (сколько пакетов зависят от этого), Ce (от скольких зависит он) и нестабильность I = Ce / (Ca + Ce). Ещё считались циклы и распространение моделей.</p>
+    <ul>
+      <li><code>ServiceLocator</code> зависел от 8 файлов, к нему обращались 6, в том числе 4 экрана из 5;</li>
+      <li><code>Models.kt</code> использовали 14 из 22 файлов: одна модель для сервера, базы и экрана;</li>
+      <li>все 5 экранов обращались к инфраструктуре напрямую.</li>
+    </ul>
+  </div></details>
+
+  <details class="qa" data-s="1"><summary><span class="stage-label">Этап 1</span>Были ли циклические зависимости?</summary><div class="a">
+    <p>Циклов между пакетами не было, правило R9 выполнялось. Но данные ходили по кругу: экран вызывает <code>ServiceLocator</code>, тот пишет в <code>AppState</code>, а экран читает <code>AppState</code>. Граф импортов такой цикл не показывает, поэтому в отчёте есть отдельный раздел «Проблемы, которые граф не показывает».</p>
+  </div></details>
+
+  <details class="qa" data-s="1"><summary><span class="stage-label">Этап 1</span>Какие места затрагивают больше всего компонентов при изменении?</summary><div class="a">
+    <p><code>Models.kt</code>: смена формата ответа сервера затрагивала 7 пакетов, включая экраны. <code>ServiceLocator</code>: любое изменение логики трогало объект, от которого зависят почти все. <code>AppState</code>: в него писали 2 файла, а читали экраны.</p>
+  </div></details>
+
+  <details class="qa" data-s="1"><summary><span class="stage-label">Этап 1</span>Что за правила R1–R10 и сколько было нарушений?</summary><div class="a">
+    <p>Это проверки направлений зависимостей, которые выполняет <code>analyze.py</code>. Например: UI не обращается к сервис-локатору (R1, было 4 нарушения), UI не трогает глобальное состояние (R2, было 2), домен не зависит от Android (R6), нет циклов (R9), нет глобального изменяемого состояния (R10, было 2). Всего было 10 нарушений, сейчас 0.</p>
+    <p>На этапе 4 добавлено правило R16: модули экранов не зависят друг от друга.</p>
+  </div></details>
+
+  <details class="qa" data-s="1"><summary><span class="stage-label">Этап 1</span>Какие дефекты вы нашли в коде?</summary><div class="a">
+    <p>12 дефектов (П1–П12). Самые важные:</p>
+    <ul>
+      <li>П1 – дубль заявки, если ответ сервера потерялся;</li>
+      <li>П2 – нет повторной отправки;</li>
+      <li>П3 – история заявок без фильтра по пользователю;</li>
+      <li>П5 – опрос раз в 30 секунд идёт всегда, даже когда обновлять нечего;</li>
+      <li>П7 – уведомления только в памяти;</li>
+      <li>П12 – у аналитики нет интерфейса, её не проверить тестом.</li>
+    </ul>
+  </div></details>
+
+  <details class="qa" data-s="2"><summary><span class="stage-label">Этап 2</span>Почему 8 ADR и как вы их выбирали?</summary><div class="a">
+    <p>Задание просит 6–8 содержательных решений. Я выбирал решения, которые закрывают найденные проблемы, а не описывают всё подряд. Каждый ADR ссылается на проблемы из отчёта, и каждая проблема закрыта хотя бы одним ADR. Таблица соответствия есть в <code>docs/adr/README.md</code>.</p>
+  </div></details>
+
+  <details class="qa" data-s="2"><summary><span class="stage-label">Этап 2</span>Почему не Hilt или Koin, а ручное внедрение зависимостей?</summary><div class="a">
+    <p>Главное в ADR-002 – две области жизни: приложение и сеанс. Это решение остаётся при любом способе сборки. Для 8 модулей и двух графов ручная сборка занимает около 100 строк, не требует kapt или ksp для DI и легко читается.</p>
+    <p>Цена – связи пишутся руками. Но способ сборки легко поменять: если проект вырастет, графы переносятся в Hilt-компоненты без изменения остального кода.</p>
+  </div></details>
+
+  <details class="qa" data-s="2"><summary><span class="stage-label">Этап 2</span>Что такое transactional outbox и ключ идемпотентности?</summary><div class="a">
+    <p>Outbox: заявка сначала записывается в локальную базу, а отправляет её отдельный фоновый процесс (WorkManager). Поэтому заявка не теряется ни без сети, ни после закрытия приложения.</p>
+    <p>Ключ идемпотентности (<code>clientRequestId</code>) – UUID, который создаётся вместе с заявкой и отправляется при каждой попытке. Сервер по нему узнаёт повтор и возвращает уже созданную заявку. Приложению не нужно отличать «запрос не дошёл» от «ответ потерялся» – повтор безопасен в обоих случаях.</p>
+  </div></details>
+
+  <details class="qa" data-s="2"><summary><span class="stage-label">Этап 2</span>Можно ли было менять FakeApi? Вы же поменяли «сервер».</summary><div class="a">
+    <p>Да, и это осознанное решение в ADR-006. Без поддержки ключа на сервере дубль при потере ответа устранить нельзя: клиент не знает, создал ли сервер заявку. Изменения FakeApi:</p>
+    <ul>
+      <li>приём ключа <code>clientRequestId</code>;</li>
+      <li>отдельные счётчики сбоев для каждого метода (П11);</li>
+      <li>проверка адреса на сервере;</li>
+      <li>второй демо-пользователь.</li>
+    </ul>
+    <p>Логика имитации – задержки, смена статусов, сбои – осталась прежней. В ADR это записано как решение с низкой обратимостью: оно меняет договорённость с сервером.</p>
+  </div></details>
+
+  <details class="qa" data-s="2"><summary><span class="stage-label">Этап 2</span>Почему опрос, а не push-уведомления?</summary><div class="a">
+    <p>Настоящего сервера нет, push некому отправлять. Поэтому опрос сделан умным: он идёт только когда приложение на экране и есть незавершённые заявки. Когда все заявки выполнены, запросов 0 в час вместо 120.</p>
+    <p>Источник данных спрятан за интерфейсом <code>RequestUpdatesSource</code>. Если появится push, заменяется только эта реализация.</p>
+  </div></details>
+
+  <details class="qa" data-s="2"><summary><span class="stage-label">Этап 2</span>Почему MVVM с UDF, а не MVI или MVP?</summary><div class="a">
+    <p>ViewModel уже есть в Android и переживает поворот экрана. Однонаправленный поток данных и <code>sealed</code>-состояния дают главное от MVI: одно неизменяемое состояние экрана, невозможные сочетания нельзя описать. Отдельного MVI-фреймворка для 5 экранов не нужно.</p>
+    <p>Состояние считает чистая функция, поэтому его проверяют обычным тестом без запуска интерфейса.</p>
+  </div></details>
+
+  <details class="qa" data-s="2"><summary><span class="stage-label">Этап 2</span>Почему Room – единственный источник данных?</summary><div class="a">
+    <p>В исходнике таблицу заявок меняли 3 места, которые ничего не знали друг о друге. Отсюда дубли и устаревшие данные. Теперь экраны читают только Room через Flow, сеть только пишет в базу, а у каждого поля один хозяин: строку создаёт только <code>enqueue()</code>, остальные лишь обновляют её по ключу.</p>
+  </div></details>
+
+  <details class="qa" data-s="2"><summary><span class="stage-label">Этап 2</span>Какие варианты рассматривались для модулей?</summary><div class="a">
+    <p>В ADR-008 три варианта:</p>
+    <ol>
+      <li>оставить один модуль и следить за пакетами анализатором;</li>
+      <li>делить по слоям: data, domain, ui;</li>
+      <li>делить по границам изменений: core-модули и модуль на каждую функцию.</li>
+    </ol>
+    <p>Выбран третий. Компилятор сам не даёт экрану обратиться к базе, а изменение одного сценария не трогает другие. Цена – больше настроек сборки.</p>
+  </div></details>
+
+  <details class="qa" data-s="3"><summary><span class="stage-label">Этап 3</span>Какие у компонентов границы и ответственность?</summary><div class="a">
+    <p>Границы держатся на сборке, а не на договорённостях:</p>
+    <ul>
+      <li><code>:core:domain</code> – чистый Kotlin, импорт Android не скомпилируется;</li>
+      <li>модули экранов не подключают <code>:core:data</code>;</li>
+      <li>в <code>:core:data</code> всё, кроме <code>DataGraph</code>, объявлено <code>internal</code>;</li>
+      <li><code>:app</code> только собирает графы и навигацию.</li>
+    </ul>
+    <p>Схема – в разделе «Как устроено» выше.</p>
+  </div></details>
+
+  <details class="qa" data-s="3"><summary><span class="stage-label">Этап 3</span>Какие интерфейсы вы ввели?</summary><div class="a">
+    <p>В домене: <code>SessionRepository</code>, <code>CatalogRepository</code>, <code>RequestRepository</code>, <code>NotificationRepository</code>, <code>RequestSync</code>, <code>Analytics</code>, сценарии <code>LoginUseCase</code> и <code>SubmitRequestUseCase</code>.</p>
+    <p>Внутри слоя данных: <code>CityApi</code>, <code>RequestUpdatesSource</code>, <code>OutboxScheduler</code>, <code>TransactionRunner</code>. Экраны знают только доменные интерфейсы, поэтому в тестах их подменяют заглушками.</p>
+  </div></details>
+
+  <details class="qa" data-s="3"><summary><span class="stage-label">Этап 3</span>Какие модели данных и зачем их три?</summary><div class="a">
+    <p>DTO для сети, Entity для Room и доменная модель для логики и экранов. Если сервер меняет формат, правится DTO и одна функция-преобразователь, а не 7 пакетов. Незнакомый статус ловится в преобразователе как <code>ContractViolation</code>, а не роняет экран.</p>
+    <p>Идентификаторы стали value-классами <code>UserId</code>, <code>ServiceId</code>, <code>RequestId</code>: перепутать их не даст компилятор. У заявки два независимых состояния: статус работы службы и состояние доставки <code>PENDING / DELIVERED / REJECTED</code>.</p>
+  </div></details>
+
+  <details class="qa" data-s="3"><summary><span class="stage-label">Этап 3</span>Как гарантируется, что после выхода не остаётся данных прежнего пользователя?</summary><div class="a">
+    <p>Всё, что связано с пользователем, живёт в <code>UserGraph</code>: хранилища с его номером, опрос сервера, ViewModel экранов. <code>SessionManager</code> следит за сеансом в DataStore. Когда сеанс пропадает, он вызывает <code>UserGraph.close()</code>: scope сеанса отменяется, <code>ViewModelStore</code> очищается. Новый пользователь получает новый граф. Это проверяет тест <code>SessionManagerTest</code>.</p>
+  </div></details>
+
+  <details class="qa" data-s="3"><summary><span class="stage-label">Этап 3</span>Как устроена навигация?</summary><div class="a">
+    <p>Два уровня. Корень выбирает набор экранов по состоянию сеанса: восстановление, не вошёл, вошёл. Внутри сеанса работает Navigation Compose с типизированными маршрутами, <code>serviceId</code> передаётся в маршруте <code>ServiceDetail</code>. Поэтому вход и выход – просто смена состояния, а не ручные переходы, и общее поле <code>selectedService</code> больше не нужно.</p>
+  </div></details>
+
+  <details class="qa" data-s="4"><summary><span class="stage-label">Этап 4</span>Что вы изменили, а что оставили без изменения и почему?</summary><div class="a">
+    <p>Без изменения логики перенесены в новые модули части, у которых уже была одна ответственность:</p>
+    <ul>
+      <li><code>SessionStore</code>, <code>RequestValidator</code>, <code>RequestStatus</code>, <code>StatusRules</code>;</li>
+      <li><code>TimeFormat</code>, <code>StatusBadge</code>, тема;</li>
+      <li>логика имитации <code>FakeApi</code>.</li>
+    </ul>
+    <p>Удалены <code>ServiceLocator</code>, <code>AppState</code> и <code>Models.kt</code>. Переписаны слой данных, экраны и навигация, потому что именно там сидели проблемы. Список есть в <code>docs/adr/README.md</code>, раздел «Что не меняется».</p>
+  </div></details>
+
+  <details class="qa" data-s="4"><summary><span class="stage-label">Этап 4</span>Как доказать, что функциональность не потеряна?</summary><div class="a">
+    <p>В спецификации записаны 17 сценариев Ф1–Ф17: вход, каталог, заявка, доставка, история, уведомления, смена пользователя. Логика каждого покрыта модульными тестами, всего их 211. Сценарии на этой странице сняты с работающего приложения.</p>
+  </div></details>
+
+  <details class="qa" data-s="4"><summary><span class="stage-label">Этап 4</span>Как проверить, что код соответствует схеме?</summary><div class="a">
+    <p>Тремя способами:</p>
+    <ul>
+      <li>компилятор: модули экранов не видят <code>:core:data</code>, а домен не видит Android;</li>
+      <li><code>internal</code> закрывает внутренности слоя данных;</li>
+      <li><code>analyze.py --strict</code> в CI проверяет R1–R10 и R16 и не пропускает сборку при нарушении.</li>
+    </ul>
+    <p>Схема в документации и фактические зависимости в <code>build.gradle.kts</code> совпадают.</p>
+  </div></details>
+
+  <details class="qa" data-s="4"><summary><span class="stage-label">Этап 4</span>Какие части приложения затронуты?</summary><div class="a">
+    <p>Все, что перечислены в задании:</p>
+    <ul>
+      <li>интерфейс – 5 экранов на ViewModel и <code>sealed</code>-состояниях;</li>
+      <li>бизнес-логика – сценарии и правила в <code>:core:domain</code>;</li>
+      <li>работа с данными – хранилища на Room;</li>
+      <li>сеть – <code>CityApi</code>, DTO, FakeApi с ключом идемпотентности;</li>
+      <li>локальное хранение – Room и DataStore;</li>
+      <li>зависимости – 8 модулей, <code>AppGraph</code> и <code>UserGraph</code>.</li>
+    </ul>
+  </div></details>
+
+  <details class="qa" data-s="4"><summary><span class="stage-label">Этап 4</span>Как вы вели реализацию, не сломав приложение?</summary><div class="a">
+    <p>Постепенной заменой. Был составлен план из 17 задач. Старые <code>ServiceLocator</code> и <code>AppState</code> работали, пока на новую схему не переехал последний экран. После каждой задачи приложение собиралось, и все тесты проходили.</p>
+  </div></details>
+
+  <details class="qa" data-s="4"><summary><span class="stage-label">Этап 4</span>Что пришлось уточнить в ADR при реализации?</summary><div class="a">
+    <ul>
+      <li>WorkManager ставит задачу с <code>APPEND_OR_REPLACE</code>, а не <code>KEEP</code>. Иначе заявка, созданная во время работы предыдущей отправки, ждала бы следующего входа.</li>
+      <li>Если сервер вернул статус «назад», приложение оставляет прежний статус и только фиксирует ошибку обмена. Иначе уникальный индекс съел бы следующее нормальное уведомление.</li>
+      <li><code>serviceId</code> передаётся ViewModel в конструкторе, а не через <code>SavedStateHandle</code>: так её проще проверить тестом.</li>
+      <li>Выход выполняет <code>SessionRepository</code>, потому что модули экранов не могут зависеть от <code>:app</code>.</li>
+    </ul>
+    <p>Все уточнения записаны в разделе 12 <code>architecture.md</code>.</p>
+  </div></details>
+
+  <details class="qa" data-s="4"><summary><span class="stage-label">Этап 4</span>Кода стало почти в 3 раза больше. Это не переусложнение?</summary><div class="a">
+    <p>Основного кода было 1 523 строки, стало 4 249. Рост объясняется решениями: три модели вместо одной, состояние и ViewModel у каждого экрана, ручная сборка графов. Взамен:</p>
+    <ul>
+      <li>тестов стало 4 261 строка вместо 158;</li>
+      <li>большую часть прежних ошибок теперь не пропустит компилятор или CI;</li>
+      <li>типичное изменение затрагивает один модуль.</li>
+    </ul>
+    <p>Необязательную часть я сознательно не делал: правила R11–R15, convention-плагины, генерацию DTO из OpenAPI.</p>
+  </div></details>
+
+  <details class="qa" data-s="4"><summary><span class="stage-label">Этап 4</span>Что будет, если закрыть приложение до отправки заявки?</summary><div class="a">
+    <p>Заявка уже в Room со статусом доставки <code>PENDING</code>. WorkManager выполнит задачу отправки и после закрытия приложения. Если сеанса нет, задача ждёт входа того же пользователя. При следующем входе <code>OutboxReconciler</code> ещё раз ставит неотправленные заявки в очередь.</p>
+  </div></details>
+
+  <details class="qa" data-s="4"><summary><span class="stage-label">Этап 4</span>Почему уведомление не может потеряться или задвоиться?</summary><div class="a">
+    <p>Новый статус и уведомление записываются в одной транзакции Room: либо оба, либо ничего. Уникальный индекс <code>(requestId, toStatus)</code> не даёт записать второе уведомление о том же переходе, даже если опросы пришли одновременно. Переходы классифицирует <code>StatusRules</code>: уведомление создаётся только при движении статуса вперёд.</p>
+  </div></details>
+
+  <details class="qa" data-s="4"><summary><span class="stage-label">Этап 4</span>Как вы тестировали без эмулятора?</summary><div class="a">
+    <p>Логика в домене и ViewModel проверяется обычными JVM-тестами с заглушками интерфейсов. Room, DataStore и WorkManager проверяются через Robolectric (SDK 35) с базой в памяти и <code>work-testing</code>. Время и случайность в FakeApi подменяются, поэтому сбои в тестах воспроизводятся.</p>
+  </div></details>
+
+  </div>
+  <p id="qempty" class="sub" hidden>По этому запросу вопросов нет.</p>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">Курсовая работа «Архитектурное проектирование и реорганизация мобильного приложения «Городские услуги»». Ветка <code>coursework</code>. Скриншоты сняты 24.11.2026.</div>
+</footer>
+
+<div class="lightbox" id="lb" role="dialog" aria-label="Увеличенный скриншот"><img alt=""></div>
+
+<script>
+(function () {
+  var lb = document.getElementById('lb'), lbImg = lb.querySelector('img');
+  document.querySelectorAll('figure.phone img').forEach(function (img) {
+    img.addEventListener('click', function () { lbImg.src = img.src; lbImg.alt = img.alt; lb.classList.add('on'); });
+  });
+  lb.addEventListener('click', function () { lb.classList.remove('on'); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') lb.classList.remove('on'); });
+
+  var stage = 'all', q = '';
+  var items = Array.prototype.slice.call(document.querySelectorAll('details.qa'));
+  var buttons = document.querySelectorAll('.qa-tools button[data-f]');
+  function apply() {
+    var shown = 0;
+    items.forEach(function (d) {
+      var okStage = stage === 'all' || d.dataset.s === stage;
+      var okText = !q || d.textContent.toLowerCase().indexOf(q) !== -1;
+      d.hidden = !(okStage && okText);
+      if (!d.hidden) shown++;
+    });
+    document.getElementById('qempty').hidden = shown !== 0;
+  }
+  buttons.forEach(function (b) {
+    b.addEventListener('click', function () {
+      stage = b.dataset.f;
+      buttons.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      apply();
+    });
+  });
+  document.getElementById('qsearch').addEventListener('input', function (e) { q = e.target.value.trim().toLowerCase(); apply(); });
+  var openBtn = document.getElementById('openAll'), allOpen = false;
+  openBtn.addEventListener('click', function () {
+    allOpen = !allOpen;
+    items.forEach(function (d) { if (!d.hidden) d.open = allOpen; });
+    openBtn.textContent = allOpen ? 'Свернуть все' : 'Раскрыть все';
+  });
+})();
+</script>
+</body>
+</html>

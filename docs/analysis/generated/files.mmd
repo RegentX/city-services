@@ -1,0 +1,432 @@
+flowchart LR
+  subgraph mod__app[":app"]
+    CityServicesApplication["CityServicesApplication"]
+    MainActivity["MainActivity"]
+    AppGraph["AppGraph"]
+    SessionManager["SessionManager"]
+    SessionState["SessionState"]
+    UserGraph["UserGraph"]
+    CityServicesRoot["CityServicesRoot"]
+    SessionNavHost["SessionNavHost"]
+  end
+  subgraph mod__core_data[":core:data"]
+    LogcatAnalytics["LogcatAnalytics"]
+    CatalogRepositoryImpl["CatalogRepositoryImpl"]
+    DataErrors["DataErrors"]
+    DataGraph["DataGraph"]
+    RoomNotificationRepository["RoomNotificationRepository"]
+    RoomRequestRepository["RoomRequestRepository"]
+    SessionRepositoryImpl["SessionRepositoryImpl"]
+    CityWorkerFactory["CityWorkerFactory"]
+    OutboxReconciler["OutboxReconciler"]
+    OutboxScheduler["OutboxScheduler"]
+    OutboxSender["OutboxSender"]
+    OutboxWorker["OutboxWorker"]
+    PollingPolicy["PollingPolicy"]
+    PollingUpdatesSource["PollingUpdatesSource"]
+    RequestSyncImpl["RequestSyncImpl"]
+    RequestUpdatesSource["RequestUpdatesSource"]
+    CityApi["CityApi"]
+    FakeApi["FakeApi"]
+    NetworkMappers["NetworkMappers"]
+    ApiError["ApiError"]
+    AuthDto["AuthDto"]
+    CreateRequestDto["CreateRequestDto"]
+    RequestDto["RequestDto"]
+    ServiceDto["ServiceDto"]
+    AppDatabase["AppDatabase"]
+    NotificationDao["NotificationDao"]
+    NotificationEntity["NotificationEntity"]
+    RequestDao["RequestDao"]
+    RequestEntity["RequestEntity"]
+    SessionStore["SessionStore"]
+    StorageMappers["StorageMappers"]
+    TransactionRunner["TransactionRunner"]
+  end
+  subgraph mod__core_designsystem[":core:designsystem"]
+    Placeholders["Placeholders"]
+    StatusBadge["StatusBadge"]
+    ErrorTexts["ErrorTexts"]
+    StatusTexts["StatusTexts"]
+    Theme["Theme"]
+    TimeFormat["TimeFormat"]
+  end
+  subgraph mod__core_domain[":core:domain"]
+    AnalyticsEvent["AnalyticsEvent"]
+    Errors["Errors"]
+    Outcome["Outcome"]
+    Repositories["Repositories"]
+    RequestStatus["RequestStatus"]
+    RequestSync["RequestSync"]
+    RequestValidator["RequestValidator"]
+    CatalogState["CatalogState"]
+    CityService["CityService"]
+    DeliveryState["DeliveryState"]
+    Ids["Ids"]
+    Notification["Notification"]
+    ServiceRequest["ServiceRequest"]
+    Session["Session"]
+    LoginUseCase["LoginUseCase"]
+    SubmitRequestUseCase["SubmitRequestUseCase"]
+  end
+  subgraph mod__feature_auth[":feature:auth"]
+    LoginRoute["LoginRoute"]
+    LoginScreen["LoginScreen"]
+    LoginUiState["LoginUiState"]
+    LoginViewModel["LoginViewModel"]
+  end
+  subgraph mod__feature_catalog[":feature:catalog"]
+    CatalogNavigation["CatalogNavigation"]
+    CatalogRoute["CatalogRoute"]
+    CatalogScreen["CatalogScreen"]
+    CatalogUiState["CatalogUiState"]
+    CatalogViewModel["CatalogViewModel"]
+    ServiceCard["ServiceCard"]
+    ServiceDetailRoute["ServiceDetailRoute"]
+    ServiceDetailScreen["ServiceDetailScreen"]
+    ServiceDetailUiState["ServiceDetailUiState"]
+    ServiceDetailViewModel["ServiceDetailViewModel"]
+  end
+  subgraph mod__feature_notifications[":feature:notifications"]
+    NotificationsNavigation["NotificationsNavigation"]
+    NotificationsRoute["NotificationsRoute"]
+    NotificationsScreen["NotificationsScreen"]
+    NotificationsUiState["NotificationsUiState"]
+    NotificationsViewModel["NotificationsViewModel"]
+  end
+  subgraph mod__feature_requests[":feature:requests"]
+    RequestsNavigation["RequestsNavigation"]
+    RequestsRoute["RequestsRoute"]
+    RequestsScreen["RequestsScreen"]
+    RequestsUiState["RequestsUiState"]
+    RequestsViewModel["RequestsViewModel"]
+    StatusFilter["StatusFilter"]
+  end
+  CityServicesApplication --> AppGraph
+  MainActivity --> CityServicesApplication
+  MainActivity --> AppGraph
+  MainActivity --> SessionState
+  MainActivity --> CityServicesRoot
+  MainActivity --> Theme
+  AppGraph --> SessionManager
+  AppGraph --> UserGraph
+  AppGraph --> DataGraph
+  AppGraph --> Session
+  AppGraph --> LoginUseCase
+  AppGraph --> LoginViewModel
+  SessionManager --> SessionState
+  SessionManager --> UserGraph
+  SessionManager --> Repositories
+  SessionManager --> Session
+  SessionState --> UserGraph
+  UserGraph --> AnalyticsEvent
+  UserGraph --> Repositories
+  UserGraph --> RequestSync
+  UserGraph --> Ids
+  UserGraph --> Session
+  UserGraph --> SubmitRequestUseCase
+  UserGraph --> CatalogViewModel
+  UserGraph --> ServiceDetailViewModel
+  UserGraph --> NotificationsViewModel
+  UserGraph --> RequestsViewModel
+  CityServicesRoot --> AppGraph
+  CityServicesRoot --> SessionState
+  CityServicesRoot --> SessionNavHost
+  CityServicesRoot --> LoginRoute
+  SessionNavHost --> UserGraph
+  SessionNavHost --> CatalogNavigation
+  SessionNavHost --> NotificationsNavigation
+  SessionNavHost --> RequestsNavigation
+  LogcatAnalytics --> AnalyticsEvent
+  CatalogRepositoryImpl --> DataErrors
+  CatalogRepositoryImpl --> CityApi
+  CatalogRepositoryImpl --> NetworkMappers
+  CatalogRepositoryImpl --> Errors
+  CatalogRepositoryImpl --> Outcome
+  CatalogRepositoryImpl --> Repositories
+  CatalogRepositoryImpl --> CatalogState
+  CatalogRepositoryImpl --> CityService
+  CatalogRepositoryImpl --> Ids
+  DataErrors --> Errors
+  DataGraph --> LogcatAnalytics
+  DataGraph --> CatalogRepositoryImpl
+  DataGraph --> RoomNotificationRepository
+  DataGraph --> RoomRequestRepository
+  DataGraph --> SessionRepositoryImpl
+  DataGraph --> CityWorkerFactory
+  DataGraph --> OutboxReconciler
+  DataGraph --> OutboxScheduler
+  DataGraph --> OutboxSender
+  DataGraph --> PollingPolicy
+  DataGraph --> PollingUpdatesSource
+  DataGraph --> RequestSyncImpl
+  DataGraph --> CityApi
+  DataGraph --> FakeApi
+  DataGraph --> AppDatabase
+  DataGraph --> SessionStore
+  DataGraph --> TransactionRunner
+  DataGraph --> AnalyticsEvent
+  DataGraph --> Repositories
+  DataGraph --> RequestSync
+  DataGraph --> Ids
+  RoomNotificationRepository --> NotificationDao
+  RoomNotificationRepository --> StorageMappers
+  RoomNotificationRepository --> Repositories
+  RoomNotificationRepository --> Ids
+  RoomNotificationRepository --> Notification
+  RoomRequestRepository --> OutboxScheduler
+  RoomRequestRepository --> RequestDao
+  RoomRequestRepository --> StorageMappers
+  RoomRequestRepository --> Repositories
+  RoomRequestRepository --> Ids
+  RoomRequestRepository --> ServiceRequest
+  SessionRepositoryImpl --> DataErrors
+  SessionRepositoryImpl --> CityApi
+  SessionRepositoryImpl --> NetworkMappers
+  SessionRepositoryImpl --> SessionStore
+  SessionRepositoryImpl --> AnalyticsEvent
+  SessionRepositoryImpl --> Errors
+  SessionRepositoryImpl --> Outcome
+  SessionRepositoryImpl --> Repositories
+  SessionRepositoryImpl --> Session
+  CityWorkerFactory --> OutboxSender
+  CityWorkerFactory --> OutboxWorker
+  OutboxReconciler --> OutboxScheduler
+  OutboxReconciler --> RequestDao
+  OutboxReconciler --> Ids
+  OutboxScheduler --> OutboxWorker
+  OutboxSender --> CityApi
+  OutboxSender --> ApiError
+  OutboxSender --> CreateRequestDto
+  OutboxSender --> RequestDao
+  OutboxSender --> RequestEntity
+  OutboxSender --> AnalyticsEvent
+  OutboxSender --> Repositories
+  OutboxSender --> DeliveryState
+  OutboxSender --> Ids
+  OutboxWorker --> OutboxSender
+  PollingPolicy --> RequestEntity
+  PollingPolicy --> RequestStatus
+  PollingPolicy --> DeliveryState
+  PollingUpdatesSource --> DataErrors
+  PollingUpdatesSource --> PollingPolicy
+  PollingUpdatesSource --> RequestUpdatesSource
+  PollingUpdatesSource --> CityApi
+  PollingUpdatesSource --> RequestDto
+  PollingUpdatesSource --> RequestSync
+  PollingUpdatesSource --> Ids
+  RequestSyncImpl --> RequestUpdatesSource
+  RequestSyncImpl --> NetworkMappers
+  RequestSyncImpl --> RequestDto
+  RequestSyncImpl --> NotificationDao
+  RequestSyncImpl --> NotificationEntity
+  RequestSyncImpl --> RequestDao
+  RequestSyncImpl --> RequestEntity
+  RequestSyncImpl --> TransactionRunner
+  RequestSyncImpl --> AnalyticsEvent
+  RequestSyncImpl --> Outcome
+  RequestSyncImpl --> RequestStatus
+  RequestSyncImpl --> RequestSync
+  RequestSyncImpl --> DeliveryState
+  RequestSyncImpl --> Ids
+  RequestUpdatesSource --> RequestDto
+  RequestUpdatesSource --> RequestSync
+  CityApi --> AuthDto
+  CityApi --> CreateRequestDto
+  CityApi --> RequestDto
+  CityApi --> ServiceDto
+  FakeApi --> CityApi
+  FakeApi --> ApiError
+  FakeApi --> AuthDto
+  FakeApi --> CreateRequestDto
+  FakeApi --> RequestDto
+  FakeApi --> ServiceDto
+  NetworkMappers --> AuthDto
+  NetworkMappers --> ServiceDto
+  NetworkMappers --> AnalyticsEvent
+  NetworkMappers --> Errors
+  NetworkMappers --> Outcome
+  NetworkMappers --> RequestStatus
+  NetworkMappers --> CityService
+  NetworkMappers --> Ids
+  NetworkMappers --> Session
+  AppDatabase --> NotificationDao
+  AppDatabase --> NotificationEntity
+  AppDatabase --> RequestDao
+  AppDatabase --> RequestEntity
+  NotificationDao --> NotificationEntity
+  NotificationEntity --> RequestEntity
+  RequestDao --> RequestEntity
+  SessionStore --> Ids
+  SessionStore --> Session
+  StorageMappers --> NotificationEntity
+  StorageMappers --> RequestEntity
+  StorageMappers --> RequestStatus
+  StorageMappers --> DeliveryState
+  StorageMappers --> Ids
+  StorageMappers --> Notification
+  StorageMappers --> ServiceRequest
+  TransactionRunner --> AppDatabase
+  StatusBadge --> StatusTexts
+  StatusBadge --> Theme
+  StatusBadge --> RequestStatus
+  StatusBadge --> DeliveryState
+  ErrorTexts --> Errors
+  ErrorTexts --> RequestValidator
+  StatusTexts --> RequestStatus
+  StatusTexts --> DeliveryState
+  AnalyticsEvent --> RequestStatus
+  AnalyticsEvent --> Ids
+  Repositories --> Errors
+  Repositories --> Outcome
+  Repositories --> CatalogState
+  Repositories --> CityService
+  Repositories --> Ids
+  Repositories --> Notification
+  Repositories --> ServiceRequest
+  Repositories --> Session
+  RequestSync --> Errors
+  RequestValidator --> Errors
+  CatalogState --> Errors
+  CatalogState --> CityService
+  CityService --> Ids
+  Notification --> RequestStatus
+  Notification --> Ids
+  ServiceRequest --> RequestStatus
+  ServiceRequest --> DeliveryState
+  ServiceRequest --> Ids
+  Session --> Ids
+  LoginUseCase --> Errors
+  LoginUseCase --> Outcome
+  LoginUseCase --> Repositories
+  LoginUseCase --> Session
+  SubmitRequestUseCase --> AnalyticsEvent
+  SubmitRequestUseCase --> Errors
+  SubmitRequestUseCase --> Outcome
+  SubmitRequestUseCase --> Repositories
+  SubmitRequestUseCase --> RequestValidator
+  SubmitRequestUseCase --> Ids
+  SubmitRequestUseCase --> ServiceRequest
+  LoginRoute --> LoginScreen
+  LoginRoute --> LoginViewModel
+  LoginScreen --> ErrorTexts
+  LoginScreen --> LoginUiState
+  LoginUiState --> Errors
+  LoginUiState --> Outcome
+  LoginUiState --> Session
+  LoginViewModel --> LoginUseCase
+  LoginViewModel --> LoginUiState
+  CatalogNavigation --> Ids
+  CatalogNavigation --> CatalogRoute
+  CatalogNavigation --> ServiceDetailRoute
+  CatalogRoute --> Ids
+  CatalogRoute --> CatalogScreen
+  CatalogRoute --> CatalogViewModel
+  CatalogScreen --> Placeholders
+  CatalogScreen --> ErrorTexts
+  CatalogScreen --> Errors
+  CatalogScreen --> CityService
+  CatalogScreen --> CatalogUiState
+  CatalogScreen --> ServiceCard
+  CatalogUiState --> Errors
+  CatalogUiState --> CatalogState
+  CatalogUiState --> CityService
+  CatalogViewModel --> AnalyticsEvent
+  CatalogViewModel --> Errors
+  CatalogViewModel --> Outcome
+  CatalogViewModel --> Repositories
+  CatalogViewModel --> Ids
+  CatalogViewModel --> CatalogUiState
+  ServiceCard --> CityService
+  ServiceDetailRoute --> ServiceDetailScreen
+  ServiceDetailRoute --> ServiceDetailUiState
+  ServiceDetailRoute --> ServiceDetailViewModel
+  ServiceDetailScreen --> Placeholders
+  ServiceDetailScreen --> ErrorTexts
+  ServiceDetailScreen --> Errors
+  ServiceDetailScreen --> ServiceDetailUiState
+  ServiceDetailUiState --> Errors
+  ServiceDetailUiState --> Outcome
+  ServiceDetailUiState --> CityService
+  ServiceDetailUiState --> Ids
+  ServiceDetailViewModel --> Repositories
+  ServiceDetailViewModel --> CatalogState
+  ServiceDetailViewModel --> Ids
+  ServiceDetailViewModel --> ServiceRequest
+  ServiceDetailViewModel --> SubmitRequestUseCase
+  ServiceDetailViewModel --> ServiceDetailUiState
+  NotificationsNavigation --> NotificationsRoute
+  NotificationsRoute --> NotificationsScreen
+  NotificationsRoute --> NotificationsViewModel
+  NotificationsScreen --> Placeholders
+  NotificationsScreen --> TimeFormat
+  NotificationsScreen --> Ids
+  NotificationsScreen --> NotificationsUiState
+  NotificationsUiState --> StatusTexts
+  NotificationsUiState --> RequestStatus
+  NotificationsUiState --> Ids
+  NotificationsUiState --> Notification
+  NotificationsViewModel --> Repositories
+  NotificationsViewModel --> Ids
+  NotificationsViewModel --> NotificationsUiState
+  RequestsNavigation --> RequestsRoute
+  RequestsRoute --> RequestsScreen
+  RequestsRoute --> RequestsViewModel
+  RequestsScreen --> Placeholders
+  RequestsScreen --> StatusBadge
+  RequestsScreen --> ErrorTexts
+  RequestsScreen --> TimeFormat
+  RequestsScreen --> Errors
+  RequestsScreen --> RequestsUiState
+  RequestsScreen --> StatusFilter
+  RequestsUiState --> Errors
+  RequestsUiState --> RequestStatus
+  RequestsUiState --> RequestSync
+  RequestsUiState --> DeliveryState
+  RequestsUiState --> Ids
+  RequestsUiState --> ServiceRequest
+  RequestsUiState --> StatusFilter
+  RequestsViewModel --> Repositories
+  RequestsViewModel --> RequestSync
+  RequestsViewModel --> RequestsUiState
+  RequestsViewModel --> StatusFilter
+  StatusFilter --> StatusTexts
+  StatusFilter --> RequestStatus
+  StatusFilter --> DeliveryState
+  StatusFilter --> ServiceRequest
+  classDef hubIn fill:#fde2e1,stroke:#b42318,color:#000
+  classDef hubOut fill:#fef0c7,stroke:#b54708,color:#000
+  classDef state fill:#e9d7fe,stroke:#6941c6,color:#000
+  class AppGraph hubOut
+  class UserGraph hubOut
+  class CatalogRepositoryImpl hubOut
+  class DataGraph hubOut
+  class RoomRequestRepository hubOut
+  class SessionRepositoryImpl hubOut
+  class OutboxSender hubOut
+  class PollingUpdatesSource hubOut
+  class RequestSyncImpl hubOut
+  class FakeApi hubOut
+  class NetworkMappers hubOut
+  class StorageMappers hubOut
+  class Repositories hubOut
+  class SubmitRequestUseCase hubOut
+  class CatalogScreen hubOut
+  class CatalogViewModel hubOut
+  class ServiceDetailViewModel hubOut
+  class RequestsScreen hubOut
+  class RequestsUiState hubOut
+  class CityApi hubIn
+  class RequestDto hubIn
+  class RequestDao hubIn
+  class RequestEntity hubIn
+  class AnalyticsEvent hubIn
+  class Errors hubIn
+  class Outcome hubIn
+  class RequestStatus hubIn
+  class RequestSync hubIn
+  class CityService hubIn
+  class DeliveryState hubIn
+  class Ids hubIn
+  class ServiceRequest hubIn
+  class Session hubIn
